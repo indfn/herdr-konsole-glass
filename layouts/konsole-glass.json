@@ -147,7 +147,7 @@
                 "pane": {
                   "header": {
                     "content": {
-                      "mod": "herdr-glass-pane"
+                      "mod": "kg-pane"
                     },
                     "reveal": "always",
                     "height": 30,

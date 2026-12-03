@@ -33,6 +33,11 @@ coding agents and following your GitHub work.
   machine) is on; click an account, then a machine, to switch that machine to it. It reads usage
   every 1, 2, 5, 10 or 30 minutes (click the interval to change it). Drag the line above it to resize.
 
+- **Close or keep running.** The × on a tab or a pane asks: hide it and keep its programs running
+  (a tab is settled, a sub-agent goes back under its parent), or close it and end them.
+- **Right-click an agent** (or sub-agent) in Agents to open it beside the focused pane, on the
+  right or below, go to it, or end it.
+
 ## Install
 
 Open Herdr once, install FiraCode Nerd Font, git, and the GitHub CLI (`gh auth login`; the PRs and
@@ -53,5 +58,5 @@ Needs numpy and Pillow.
 
 ## Licence
 
-MIT, see LICENSE. `mods/kg-tabs` and `mods/kg-agents` are derived from Herdr Glass (MIT) and
-Herdr's `tabs` and `agents` mods (Apache-2.0); icons follow Lucide (ISC). See NOTICE and `licenses/`.
+MIT, see LICENSE. `mods/kg-tabs`, `mods/kg-agents` and `mods/kg-pane` are derived from Herdr Glass (MIT) and
+Herdr's `tabs`, `agents` and `pane` mods (Apache-2.0); icons follow Lucide (ISC). See NOTICE and `licenses/`.

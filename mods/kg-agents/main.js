@@ -1,5 +1,7 @@
-// kg-agents: Herdr Glass's Agents list (herdr-glass-agents), with one fix: a new agent's empty dot
-// is plain "#00000000", not t.dim + "00", which is no colour when dim already has an alpha (Konsole Glass's does).
+// kg-agents: Herdr Glass's Agents list (herdr-glass-agents), with two changes:
+// - a new agent's empty dot is plain "#00000000", not t.dim + "00", which is no colour when dim
+//   already has an alpha (Konsole Glass's does);
+// - right-click on an agent or sub-agent opens kg-menu (open it beside the focused pane, and more).
 // glass: a clone of Herdr's `agents` mod 0.1.18 (Apache-2.0, see NOTICE), changed for Herdr Glass:
 // grouped by space by default, the fold chevron right after a group's name, and no » unfold
 // button on the rail (herdr-glass-chrome has it under the traffic lights).
@@ -207,12 +209,18 @@ export default class Agents extends View {
       .when(on, (el) => el.bg(t.raised))
       .hover((s) => s.bg(t.hover))
       .on_click(() => (this.listed.has(k.address) ? run("pane.focus", { terminal: k.address }) : this.peek(k.address)))
+      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); this.menu(k.address, k.name || k.template || k.program?.name || k.address); })
       .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
       .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
       .child(this.status(t, { status: st }, compact));
+  }
+
+  // Right-click: open it beside the focused pane, go to it, or end it (kg-menu).
+  menu(address, title) {
+    openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 260, props: { menu: "agent", terminal: address, title } });
   }
 
   // compact: a ! for blocked where a header already says "Needs you".
@@ -325,6 +333,7 @@ export default class Agents extends View {
           .when(a.focused, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
           .on_click(() => run("pane.focus", { pane: a.pane }))
+          .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); this.menu(a.address, label(a)); })
           .child(div().flex_1().min_w(0).whitespace_nowrap().text_right().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1)))
           .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a, true)));
       }
@@ -369,6 +378,7 @@ export default class Agents extends View {
           cx.notify();
         })
         .on_click(() => run("pane.focus", { pane: a.pane }))
+        .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); this.menu(a.address, label(a)); })
         .when(Boolean(pic), el => el.child(div().id(`agent-fold-${a.address}`)
           .when(subs.length > 0, el => el.on_click((_e, cx) => {
             cx.stop_propagation();

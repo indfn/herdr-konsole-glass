@@ -1,0 +1,70 @@
+// kg-menu: Konsole Glass's small pop-up menus, opened at the pointer by other kg mods.
+// - props.menu "close": asked before a tab's or a pane's × closes it. Keep running hides it without
+//   ending anything (a tab is settled: out of the lists, back when shown or when an agent in it
+//   needs you; a pane is parked: a sub-agent goes back under its parent in Agents). End closes it
+//   and ends its programs, as the × did before.
+// - props.menu "agent": right-click on an agent or sub-agent. Open here splits the focused pane and
+//   shows the agent there (moved out of its own pane first, if it has one in another tab).
+import { View, div, svg } from "gpui-kit";
+import { v_flex, h_flex } from "gpui-base";
+import { props, run, theme, closeOverlay, panes, focused } from "herdr";
+
+export default class Menu extends View {
+  init() { this.note = null; }
+
+  close() { closeOverlay(props().overlay); }
+
+  // Split the focused pane and put the terminal there.
+  openHere(address, place, cx) {
+    const f = focused();
+    const own = panes().find(p => p.terminal === address);
+    if (own && own.tab === f?.tab) { run("pane.focus", { pane: own.pane }); return this.close(); }
+    if (!own) { run("terminal.keep", { terminal: address, place }); return this.close(); }
+    // It has a pane in another tab: take that away first (the change goes through its core),
+    // then give it one here once it's gone.
+    run("terminal.park", { terminal: address });
+    this.note = "Moving…";
+    const started = Date.now();
+    const wait = (cx) => {
+      if (!panes().some(p => p.terminal === address)) { run("terminal.keep", { terminal: address, place }); return this.close(); }
+      if (Date.now() - started > 5000) { this.note = "It didn't leave its old pane; try again."; return cx.notify(); }
+      cx.timer.after(100, wait);
+    };
+    cx.timer.after(100, wait);
+    cx.notify();
+  }
+
+  render(cx) {
+    const t = theme();
+    const p = props() ?? {};
+    const item = (id, icon, label, hint, action, danger) => h_flex().id(id).gap(10).items_start().px(10).py(7).rounded(7)
+      .hover(s => s.bg(danger ? t.blocked + "26" : t.hover))
+      .on_click((_e, cx) => { action(cx); })
+      .child(svg(`mods/workspace-chrome/${icon}.svg`).size(14).mt(1).flex_none().text_color(danger ? t.blocked : t.muted))
+      .child(v_flex().gap(1).min_w(0)
+        .child(div().text_size(12.5).text_color(danger ? t.blocked : t.foreground).child(label))
+        .when(Boolean(hint), el => el.child(div().text_size(11).text_color(t.dim).child(hint))));
+    const head = (text) => div().px(10).pt(4).pb(4).text_size(11).text_color(t.dim).truncate().child(text);
+    let items = [];
+    if (p.menu === "close" && p.kind === "tab") {
+      items = [head(p.title ? `Close “${p.title}”` : "Close tab"),
+        item("keep", "archive", "Hide, keep running", "Out of the tab bar; back when shown or when an agent needs you",
+          () => { run("tab.settle", { id: p.id }); this.close(); }),
+        item("end", "x", "Close and end its programs", null, () => { run("tab.close", { id: p.id, confirmed: true }); this.close(); }, true)];
+    } else if (p.menu === "close" && p.kind === "pane") {
+      items = [head(p.title ? `Close “${p.title}”` : "Close pane"),
+        item("keep", "archive", "Hide, keep running", p.parent ? "It goes back under its parent in Agents" : "Out of view; hc ls still lists it",
+          () => { run("terminal.park", { terminal: p.terminal }); this.close(); }),
+        item("end", "x", "Close and end it", null, () => { run("pane.close", { pane: p.pane }); this.close(); }, true)];
+    } else if (p.menu === "agent") {
+      items = [head(p.title ?? p.terminal),
+        item("right", "panel-right", "Open here, on the right", "Splits the focused pane", (cx) => this.openHere(p.terminal, "right", cx)),
+        item("down", "panel-bottom", "Open here, below", "Splits the focused pane", (cx) => this.openHere(p.terminal, "down", cx)),
+        item("show", "terminal", "Go to it", null, () => { run("agent.focus", { terminal: p.terminal }); this.close(); }),
+        item("kill", "x", "End it", "Ends its program and its sub-agents", () => { run("terminal.kill", { terminal: p.terminal }); this.close(); }, true)];
+    }
+    return v_flex().size_full().p(4).gap(1).text_color(t.foreground)
+      .children(items)
+      .when(Boolean(this.note), el => el.child(div().px(10).py(4).text_size(11).text_color(t.muted).child(this.note)));
+  }
+}
