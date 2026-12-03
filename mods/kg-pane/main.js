@@ -10,7 +10,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, layout, openOverlay, terminals } from "herdr";
+import { panes, props, run, theme, home, layout, openOverlay, terminals, focused } from "herdr";
 
 // Match the first visible tab frame, including the active child of a stack.
 function paneFrame(node) {
@@ -61,10 +61,14 @@ export default class Pane extends View {
   }
 
   // A terminal pane asks whether to end it or only hide it (kg-menu); a mod pane just closes.
+  // A pane showing another terminal for now (terminal.show, e.g. a sub-agent in its parent's
+  // pane) still belongs to its own terminal: its × only goes back, so nothing ends by surprise.
   close(p, name) {
     if (!p.terminal) return run("pane.close", { pane: p.pane });
+    const f = focused();
+    if (f?.pane === p.pane && f.shown && f.shown !== p.terminal) return run("terminal.show", { pane: p.pane });
     const parent = terminals().find(x => x.address === p.terminal)?.parent ?? null;
-    openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 280,
+    openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 300,
       props: { menu: "close", kind: "pane", pane: p.pane, terminal: p.terminal, parent, title: name } });
   }
 

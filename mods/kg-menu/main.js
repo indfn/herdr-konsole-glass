@@ -9,7 +9,7 @@
 //   shows the agent there (moved out of its own pane first, if it has one in another tab).
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, run, theme, closeOverlay, panes, focused, spaces } from "herdr";
+import { props, run, theme, closeOverlay, panes, focused, spaces, terminals } from "herdr";
 
 export default class Menu extends View {
   init() { this.note = null; }
@@ -60,10 +60,20 @@ export default class Menu extends View {
           }),
         item("end", "x", "Close and end its programs", null, () => { run("tab.close", { id: p.id, confirmed: true }); this.close(); }, true)];
     } else if (p.menu === "close" && p.kind === "pane") {
+      // Say exactly what ends: the pane's own program, and its sub-agents that have no pane.
+      const all = terminals();
+      const own = all.find(x => x.address === p.terminal);
+      const ownName = own?.name || own?.labels?.name || own?.program?.name || p.title || p.terminal;
+      const withPane = new Set(panes().map(q => q.terminal));
+      const kids = all.filter(x => x.parent === p.terminal && x.state !== "finished" && !withPane.has(x.address));
+      const f = focused();
+      const borrowed = f?.pane === p.pane && f.shown && f.shown !== p.terminal;
       items = [head(p.title ? `Close “${p.title}”` : "Close pane"),
+        ...(borrowed ? [item("back", "chevron-left", `Back to ${ownName}`, "Ends nothing", () => { run("terminal.show", { pane: p.pane }); this.close(); })] : []),
         item("keep", "archive", "Hide, keep running", p.parent ? "It goes back under its parent in Agents" : "Out of view; hc ls still lists it",
           () => { run("terminal.park", { terminal: p.terminal }); this.close(); }),
-        item("end", "x", "Close and end it", null, () => { run("pane.close", { pane: p.pane }); this.close(); }, true)];
+        item("end", "x", `Close and end ${ownName}`, kids.length ? `Also ends its ${kids.length} sub-agent${kids.length === 1 ? "" : "s"}: ${kids.map(k => k.name || k.address).join(", ")}` : null,
+          () => { run("pane.close", { pane: p.pane }); this.close(); }, true)];
     } else if (p.menu === "hidden") {
       const tabs = (spaces().find(s => s.id === p.space)?.tabs ?? []).filter(x => x.settled);
       items = [head("Hidden tabs, still running"),
@@ -81,7 +91,8 @@ export default class Menu extends View {
         item("right", "panel-right", "Open here, on the right", "Splits the focused pane", (cx) => this.openHere(p.terminal, "right", cx)),
         item("down", "panel-bottom", "Open here, below", "Splits the focused pane", (cx) => this.openHere(p.terminal, "down", cx)),
         item("show", "terminal", "Go to it", null, () => { run("agent.focus", { terminal: p.terminal }); this.close(); }),
-        item("kill", "x", "End it", "Ends its program and its sub-agents", () => { run("terminal.kill", { terminal: p.terminal }); this.close(); }, true)];
+        item("kill", "x", "End it", (() => { const n = terminals().filter(x => x.parent === p.terminal && x.state !== "finished").length;
+          return n ? `Also ends its ${n} sub-agent${n === 1 ? "" : "s"} without a pane` : "Ends its program"; })(), () => { run("terminal.kill", { terminal: p.terminal }); this.close(); }, true)];
     }
     return v_flex().size_full().p(4).gap(1).text_color(t.foreground)
       .children(items)
