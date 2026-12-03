@@ -3,11 +3,13 @@
 //   ending anything (a tab is settled: out of the lists, back when shown or when an agent in it
 //   needs you; a pane is parked: a sub-agent goes back under its parent in Agents). End closes it
 //   and ends its programs, as the × did before.
+// - props.menu "hidden": the tab bar's hidden button; lists a space's hidden (settled) tabs, and
+//   picking one shows it again.
 // - props.menu "agent": right-click on an agent or sub-agent. Open here splits the focused pane and
 //   shows the agent there (moved out of its own pane first, if it has one in another tab).
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, run, theme, closeOverlay, panes, focused } from "herdr";
+import { props, run, theme, closeOverlay, panes, focused, spaces } from "herdr";
 
 export default class Menu extends View {
   init() { this.note = null; }
@@ -49,13 +51,31 @@ export default class Menu extends View {
     if (p.menu === "close" && p.kind === "tab") {
       items = [head(p.title ? `Close “${p.title}”` : "Close tab"),
         item("keep", "archive", "Hide, keep running", "Out of the tab bar; back when shown or when an agent needs you",
-          () => { run("tab.settle", { id: p.id }); this.close(); }),
+          () => {
+            // Showing a tab unsettles it, so move off it first.
+            const tabs = spaces().find(s => s.tabs.some(x => x.id === p.id))?.tabs ?? [];
+            if (tabs.find(x => x.id === p.id)?.active) run("tab.next");
+            run("tab.settle", { id: p.id });
+            this.close();
+          }),
         item("end", "x", "Close and end its programs", null, () => { run("tab.close", { id: p.id, confirmed: true }); this.close(); }, true)];
     } else if (p.menu === "close" && p.kind === "pane") {
       items = [head(p.title ? `Close “${p.title}”` : "Close pane"),
         item("keep", "archive", "Hide, keep running", p.parent ? "It goes back under its parent in Agents" : "Out of view; hc ls still lists it",
           () => { run("terminal.park", { terminal: p.terminal }); this.close(); }),
         item("end", "x", "Close and end it", null, () => { run("pane.close", { pane: p.pane }); this.close(); }, true)];
+    } else if (p.menu === "hidden") {
+      const tabs = (spaces().find(s => s.id === p.space)?.tabs ?? []).filter(x => x.settled);
+      items = [head("Hidden tabs, still running"),
+        ...tabs.map(x => {
+          const lead = panes().find(q => q.tab === x.id && q.program?.agent) ?? panes().find(q => q.tab === x.id);
+          const name = x.named ? x.name : lead?.program?.name ?? `Tab ${x.index ?? ""}`.trim();
+          const st = x.status && x.status !== "idle" ? x.status : null;
+          return item(`h-${x.id}`, "terminal", name, st === "blocked" ? "Needs you" : st,
+            () => { run("tab.unsettle", { id: x.id }); run("tab.select", { id: x.id }); this.close(); });
+        }),
+        ...(tabs.length > 1 ? [item("all", "layers", "Show them all", null,
+          () => { for (const x of tabs) run("tab.unsettle", { id: x.id }); this.close(); })] : [])];
     } else if (p.menu === "agent") {
       items = [head(p.title ?? p.terminal),
         item("right", "panel-right", "Open here, on the right", "Splits the focused pane", (cx) => this.openHere(p.terminal, "right", cx)),

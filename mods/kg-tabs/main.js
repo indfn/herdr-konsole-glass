@@ -107,7 +107,9 @@ export default class Tabs extends View {
   render() {
     const t = theme();
     const space = spaces().find(p => p.active);
-    const shown = space?.tabs ?? [];
+    // Settled tabs (kg-menu's "Hide, keep running") leave the bar; the hidden button lists them.
+    const shown = (space?.tabs ?? []).filter(c => !c.settled || c.active);
+    const hidden = (space?.tabs ?? []).filter(c => c.settled && !c.active);
     const active = shown.findIndex(tab => tab.active);
     const selected = shown[active]?.id;
     if (selected !== this.selected || active !== this.selectedIndex) {
@@ -166,6 +168,11 @@ export default class Tabs extends View {
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().track_scroll(this.scroll)
         .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
         .children(shown.map(item)))
+      .when(hidden.length > 0, el => el.child(h_flex().id("tab-hidden").h(26).px(7).gap(4).flex_none().items_center().rounded(8)
+        .text_size(11.5).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground)).tooltip("Hidden tabs, still running")
+        .on_mouse_down("left", stop)
+        .on_click(() => openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 280, props: { menu: "hidden", space: space.id } }))
+        .child(svg("mods/workspace-chrome/archive.svg").size(13)).child(String(hidden.length))))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .child(panelButton("inbox", "Inbox", "mods/kg-tabs/inbox.svg", waiting))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))

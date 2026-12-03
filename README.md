@@ -34,7 +34,8 @@ coding agents and following your GitHub work.
   every 1, 2, 5, 10 or 30 minutes (click the interval to change it). Drag the line above it to resize.
 
 - **Close or keep running.** The × on a tab or a pane asks: hide it and keep its programs running
-  (a tab is settled, a sub-agent goes back under its parent), or close it and end them.
+  (a tab leaves the bar for the hidden button beside +, which lists hidden tabs to bring back; a
+  sub-agent goes back under its parent), or close it and end them.
 - **Right-click an agent** (or sub-agent) in Agents to open it beside the focused pane, on the
   right or below, go to it, or end it.
 
