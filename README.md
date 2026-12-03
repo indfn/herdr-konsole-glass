@@ -25,8 +25,9 @@ coding agents and following your GitHub work.
 - **Glass.** A dialog (tab bar button, or "Glass" in the palette) that restyles the layout live:
   for the terminal panes and for the cards around them, the background colour and opacity, the
   outline's colour, opacity and thickness (and the focused pane's), corners and shadow; for the
-  window, its padding, the gaps, the terminal's padding and the accent colour.
-- **Claude usage** (sidebar, above Settings). If you use [claude-swap](https://pypi.org/project/claude-swap/)
+  window, its padding, the gaps, the terminal's padding, the accent colour and the usage block.
+  The tick on each usage bar is the even pace: past it, the account runs out before its reset.
+- **Claude usage** (sidebar, above Settings; off by default, turn it on in Glass → Window). If you use [claude-swap](https://pypi.org/project/claude-swap/)
   (`cswap`) for several Claude accounts, a bar per account for its usage limit, with a tick at the
   even pace and the time to reset. Tags show which account each machine (this one and every Herdr
   machine) is on; click an account, then a machine, to switch that machine to it. It reads usage

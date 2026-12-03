@@ -2,7 +2,8 @@
 // - Panes: the terminal panes' colour and opacity, outline and focused outline (colour, opacity,
 //   thickness), corners and the gap between split panes;
 // - Cards: the same for the sidebar, tab bar, side panel and status bar, plus their shadow;
-// - Window: the outer padding, the gap between cards, the terminal's padding and the accent colour.
+// - Window: the outer padding, the gap between cards, the terminal's padding, the accent colour, and
+//   whether the sidebar shows Claude usage (kg-usage).
 // Every change applies through layout.set, which also saves the layout file (through a symlink, if it
 // is one). Opened from the tab bar's sliders button or the palette ("Glass: …").
 import { View, div } from "gpui-kit";
@@ -12,7 +13,7 @@ import { layout, run, theme, closeOverlay, props } from "herdr";
 const DEFAULTS = {
   pane: { bg: "#2e3440", bgA: 88, line: "#ffffff", lineA: 8, lineW: 1, focus: "#3daee9", focusA: 40, focusW: 1, radius: 16, gap: 10 },
   card: { bg: "#232831", bgA: 65, line: "#88c0d0", lineA: 15, lineW: 1, radius: 16, shadow: "lg" },
-  win: { padding: 10, gap: 10, padV: 14, padH: 16, accent: "#3daee9" },
+  win: { padding: 10, gap: 10, padV: 14, padH: 16, accent: "#3daee9", usage: true },
 };
 const CARDS = ["sidebar", "tabs", "panel", "status"];
 const TABS = { pane: "Panes", card: "Cards", win: "Window" };
@@ -57,7 +58,7 @@ function read(root) {
       radius: c.radius ?? D.card.radius, shadow: c.shadow ?? "none" },
     win: { padding: root?.padding ?? D.win.padding, gap: root?.gap ?? D.win.gap,
       padV: root?.terminal_padding?.[0] ?? D.win.padV, padH: root?.terminal_padding?.[1] ?? D.win.padH,
-      accent: rgb(root?.colors?.accent, D.win.accent) },
+      accent: rgb(root?.colors?.accent, D.win.accent), usage: !find(root, n => n.id === "usage")?.hidden },
   };
 }
 
@@ -101,6 +102,7 @@ export default class Look extends View {
         if (n.id !== "status") { if (C.shadow === "none") delete n.shadow; else n.shadow = C.shadow; }
       }
       if (n.gap !== undefined && n !== tree) n.gap = W.gap;
+      if (n.id === "usage") { if (W.usage) delete n.hidden; else n.hidden = true; }
       (n.children ?? []).forEach(walk);
     };
     walk(tree);
@@ -161,7 +163,11 @@ export default class Look extends View {
         .children(SLIDERS[g].map(slider))
         .when(g === "card", el => el.child(section("Shadow")).child(h_flex().gap(6).children(
           ["none", "sm", "md", "lg"].map(v => chip(`sh-${v}`, v === "none" ? "None" : v.toUpperCase(), this.cfg.card.shadow === v,
-            () => { this.cfg.card.shadow = v; this.apply(); }))))))
+            () => { this.cfg.card.shadow = v; this.apply(); })))))
+        .when(g === "win", el => el.child(section("Sidebar")).child(h_flex().gap(6).items_center()
+          .child(div().flex_1().text_size(12.5).child("Claude usage (cswap)"))
+          .child(chip("usage-on", "Shown", this.cfg.win.usage, () => { this.cfg.win.usage = true; this.apply(); }))
+          .child(chip("usage-off", "Hidden", !this.cfg.win.usage, () => { this.cfg.win.usage = false; this.apply(); })))))
       .child(h_flex().gap(8).items_center()
         .child(div().flex_1().text_size(11).text_color(t.dim).child("Changes apply and save as you go."))
         .child(chip("reset", `Reset ${TABS[g].toLowerCase()}`, false, () => this.reset(g)))
