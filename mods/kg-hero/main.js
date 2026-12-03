@@ -1,0 +1,50 @@
+// kg-hero: the Konsole Glass sidebar banner, running the "Mesh drift" shader (21st.dev Shader Builder).
+// Herdr mods can't run WebGL, so this rebuilds the shader from native parts made by
+// shader/mesh_drift.py (a line-for-line numpy port of the GLSL):
+// - the base colour, then one soft field per colour whose alpha is the shader's blend for a lone
+//   field (w / (0.15 + w), w = exp(-6 d²)), so overlaps mix much as its weighted average does;
+// - each field's centre moves on native loops whose periods are the shader's sine periods
+//   (fields.json), so the drift runs without this script and never visibly repeats;
+// - the shader's film grain, which doesn't change over time, as a still overlay.
+// The shader's cursor effect is left out on purpose.
+// Below: how many agents work and wait, on every machine; a click opens Inbox.
+import { View, div, svg, image } from "gpui-kit";
+import { v_flex, h_flex } from "gpui-base";
+import { terminals, theme, run } from "herdr";
+
+// fields.json, inlined: periods in ms of each field's x (sin) and y (cos) motion.
+const F = { base: "#0c232c", reach: 0.95, scale: 1.2, radius: 0.569,
+  x: [62333, 46584, 37187, 30946], y: [77000, 49772, 36770, 29154] };
+const FLIP = [false, true, false, true]; // start half the fields at the other end so they don't move in step
+
+export default class Hero extends View {
+  init() { this.size = { width: 230, height: 96 }; }
+
+  render() {
+    const t = theme();
+    const { width: w, height: h } = this.size;
+    const unit = Math.min(w, h) / F.scale;          // px per shader unit
+    const d = 2 * F.reach * unit, r = F.radius * unit;
+    const fields = [0, 1, 2, 3].map(i => {
+      const [x0, x1] = [w / 2 - r - d / 2, w / 2 + r - d / 2], [y0, y1] = [h / 2 - r - d / 2, h / 2 + r - d / 2];
+      return image(`mods/kg-hero/field-${i}.png`).absolute().w(d).h(d)
+        .loop("left", FLIP[i] ? { from: x1, to: x0, period: F.x[i] } : { from: x0, to: x1, period: F.x[i] })
+        .loop("top", FLIP[i] ? { from: y0, to: y1, period: F.y[i] } : { from: y1, to: y0, period: F.y[i] });
+    });
+    const all = terminals();
+    const working = all.filter(x => x.status === "working").length;
+    const waiting = all.filter(x => x.status === "blocked").length;
+    const pill = (n, word, color) => h_flex().gap(5).items_center().px(8).h(20).rounded(10).bg("#03151cb3")
+      .child(div().size(6).rounded(3).bg(color)).child(`${n} ${word}`);
+    return div().id("root").size_full().p(8).pt(2)
+      .on_size_change((size, cx) => { this.size = { width: size.width - 16, height: size.height - 10 }; cx.notify(); })
+      .child(div().id("hero").relative().size_full().rounded(12).overflow_hidden().bg(F.base).border(1).border_color("#5ad2f42e")
+        .on_click(() => { run("layout.select", { stack: "panel-body", child: "inbox" }); run("layout.show", { id: "panel" }); })
+        .children(fields)
+        .child(image("mods/kg-hero/grain.png").absolute().left(0).top(0).w(640).h(320))
+        .child(v_flex().absolute().left(0).top(0).w(w).h(h).p(10).justify_end().text_size(11.5).text_color("#eaf9ff")
+          .child(h_flex().gap(6)
+            .child(pill(working, "working", t.working))
+            .child(pill(waiting, waiting === 1 ? "needs you" : "need you", waiting ? t.blocked : "#7f8c8d")))));
+  }
+}
