@@ -7,6 +7,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, terminals, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
 
+
 // Konsole Glass panels, always offered; Files and Changes follow the welcome's choice.
 const OURS = ["inbox", "prs", "todo"];
 

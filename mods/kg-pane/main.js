@@ -12,6 +12,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run, theme, home, layout, openOverlay, terminals, focused } from "herdr";
 
+
 // Match the first visible tab frame, including the active child of a stack.
 function paneFrame(node) {
   if (!node || node.hidden) return null;
@@ -64,7 +65,10 @@ export default class Pane extends View {
   // A pane showing another terminal for now (terminal.show, e.g. a sub-agent in its parent's pane)
   // still belongs to its own terminal, and only the focused pane says what it shows: focus it first,
   // then either go back (ending nothing) or ask what to do with its own terminal (kg-menu).
-  close(p, name, cx) {
+  // Not named close(): Herdr calls a mod's close() itself when its pane goes away.
+  askClose(p, name, cx) {
+   
+    if (!p?.pane) return; // never a bare pane.close: with no pane it closes whatever is focused
     if (!p.terminal) return run("pane.close", { pane: p.pane });
     run("pane.focus", { pane: p.pane });
     cx.timer.after(60, () => {
@@ -110,7 +114,7 @@ export default class Pane extends View {
         .child(this.button(t, `ph-d-${pane}`, "split-down", "pane.split", { direction: "down", pane }))
         .child(this.button(t, `ph-z-${pane}`, p.zoomed ? "unzoom" : "zoom", "pane.zoom", { pane }))
         .child(div().id(`ph-x-${pane}`).p(3).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
-          .on_click((_e, cx) => { cx.stop_propagation(); this.close(p, name, cx); })
+          .on_click((_e, cx) => { cx.stop_propagation(); this.askClose(p, name, cx); })
           .child(svg("mods/kg-pane/close.svg").size(14))));
   }
 }
