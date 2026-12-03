@@ -5,6 +5,10 @@ mods/kg-tabs is derived from Herdr Glass's herdr-glass-tabs mod
 Herdr's `tabs` mod 0.1.18 (Apache-2.0, licenses/Herdr-Apache-2.0.txt). Changes: Inbox, PRs, Todo
 and Glass buttons, an Inbox count.
 
+mods/kg-agents is Herdr Glass's herdr-glass-agents mod (MIT), itself a clone of Herdr's `agents`
+mod 0.1.18 (Apache-2.0). Change: a new agent's empty dot is "#00000000" rather than the theme's
+dim colour plus "00", which isn't a colour when dim already has an alpha.
+
 The SVG icons follow Lucide (https://lucide.dev, ISC, licenses/Lucide-ISC.txt).
 
 shader/mesh_drift.py ports a "Mesh drift" fragment shader made with the 21st.dev Shader Builder.

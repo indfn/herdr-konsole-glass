@@ -38,7 +38,7 @@
                 "mod": "herdr-glass-spaces"
               },
               "size": {
-                "weight": 1
+                "weight": 0.49047917127609253
               },
               "min": 90
             },
@@ -50,10 +50,10 @@
                   "id": "agents",
                   "type": "block",
                   "content": {
-                    "mod": "herdr-glass-agents"
+                    "mod": "kg-agents"
                   },
                   "size": {
-                    "weight": 1
+                    "weight": 1.509520173072815
                   },
                   "min": 90
                 },
@@ -64,7 +64,7 @@
                     "mod": "kg-usage"
                   },
                   "size": {
-                    "px": 240
+                    "px": 252
                   },
                   "min": 90,
                   "max": 520,
@@ -132,7 +132,7 @@
             "color": "#88c0d026"
           },
           "radius": 16,
-          "shadow": "md",
+          "shadow": "lg",
           "resizable": false
         },
         {
@@ -160,7 +160,7 @@
                   },
                   "focus": {
                     "width": 1,
-                    "color": "#3daee966"
+                    "color": "#88c0d066"
                   },
                   "radius": 16,
                   "gap": 10,

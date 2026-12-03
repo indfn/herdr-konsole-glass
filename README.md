@@ -53,5 +53,5 @@ Needs numpy and Pillow.
 
 ## Licence
 
-MIT, see LICENSE. `mods/kg-tabs` is derived from Herdr Glass (MIT) and Herdr's `tabs` mod
-(Apache-2.0); icons follow Lucide (ISC). See NOTICE and `licenses/`.
+MIT, see LICENSE. `mods/kg-tabs` and `mods/kg-agents` are derived from Herdr Glass (MIT) and
+Herdr's `tabs` and `agents` mods (Apache-2.0); icons follow Lucide (ISC). See NOTICE and `licenses/`.
