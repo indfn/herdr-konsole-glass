@@ -31,7 +31,7 @@ coding agents and following your GitHub work.
   (`cswap`) for several Claude accounts, a bar per account for its usage limit, with a tick at the
   even pace and the time to reset. Tags show which account each machine (this one and every Herdr
   machine) is on; click an account, then a machine, to switch that machine to it. It reads usage
-  every 1, 2, 5, 10 or 30 minutes (click the interval to change it). Drag its top edge to resize.
+  every 1, 2, 5, 10 or 30 minutes (click the interval to change it). Drag the line above it to resize.
 
 ## Install
 

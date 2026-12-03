@@ -28,36 +28,30 @@
           }
         },
         {
-          "id": "sidebar-mid",
+          "id": "sidebar-lists",
           "type": "column",
           "children": [
             {
-              "id": "sidebar-lists",
-              "type": "column",
-              "children": [
-                {
-                  "id": "spaces",
-                  "type": "block",
-                  "content": {
-                    "mod": "herdr-glass-spaces"
-                  },
-                  "size": {
-                    "weight": 1
-                  },
-                  "min": 90
-                },
-                {
-                  "id": "agents",
-                  "type": "block",
-                  "content": {
-                    "mod": "herdr-glass-agents"
-                  },
-                  "size": {
-                    "weight": 1
-                  },
-                  "min": 90
-                }
-              ]
+              "id": "spaces",
+              "type": "block",
+              "content": {
+                "mod": "herdr-glass-spaces"
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 90
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "content": {
+                "mod": "herdr-glass-agents"
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 90
             },
             {
               "id": "usage",
@@ -66,14 +60,13 @@
                 "mod": "kg-usage"
               },
               "size": {
-                "px": 222
+                "px": 240
               },
-              "min": 60,
+              "min": 90,
               "max": 520,
               "hidden": true
             }
-          ],
-          "resizable": true
+          ]
         },
         {
           "id": "sidebar-footer",
