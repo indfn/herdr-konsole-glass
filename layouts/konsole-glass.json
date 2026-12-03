@@ -236,7 +236,7 @@
           "id": "status",
           "type": "block",
           "content": {
-            "mod": "herdr-glass-status"
+            "mod": "kg-status"
           },
           "size": {
             "px": 30

@@ -34,7 +34,7 @@ coding agents and following your GitHub work.
   every 1, 2, 5, 10 or 30 minutes (click the interval to change it). Drag the line above it to resize.
 
 - **Close or keep running.** The × on a tab or a pane asks: hide it and keep its programs running
-  (a tab leaves the bar for the hidden button beside +, which lists hidden tabs to bring back; a
+  (a tab leaves the bar for the "hidden" button in the status bar, which lists them to bring back; a
   sub-agent goes back under its parent), or end the program it names, and only that (plus its
   sub-agents without a pane, which it lists). × on a pane that is only showing a sub-agent for now
   goes back to the pane's own program and ends nothing.
@@ -61,5 +61,5 @@ Needs numpy and Pillow.
 
 ## Licence
 
-MIT, see LICENSE. `mods/kg-tabs`, `mods/kg-agents` and `mods/kg-pane` are derived from Herdr Glass (MIT) and
-Herdr's `tabs`, `agents` and `pane` mods (Apache-2.0); icons follow Lucide (ISC). See NOTICE and `licenses/`.
+MIT, see LICENSE. `mods/kg-tabs`, `mods/kg-agents`, `mods/kg-pane` and `mods/kg-status` are derived from Herdr Glass (MIT) and
+Herdr's `tabs`, `agents`, `pane` and `workspace-status` mods (Apache-2.0); icons follow Lucide (ISC). See NOTICE and `licenses/`.

@@ -16,3 +16,6 @@ mods/kg-pane is Herdr Glass's herdr-glass-pane mod (MIT), itself a clone of Herd
 The SVG icons follow Lucide (https://lucide.dev, ISC, licenses/Lucide-ISC.txt).
 
 shader/mesh_drift.py ports a "Mesh drift" fragment shader made with the 21st.dev Shader Builder.
+
+mods/kg-status is Herdr Glass's herdr-glass-status mod (MIT), itself a clone of Herdr's
+`workspace-status` mod 0.1.18 (Apache-2.0). Change: a button listing the shown space's hidden tabs.
