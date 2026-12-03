@@ -28,42 +28,51 @@
           }
         },
         {
-          "id": "sidebar-lists",
+          "id": "sidebar-mid",
           "type": "column",
           "children": [
             {
-              "id": "spaces",
-              "type": "block",
-              "content": {
-                "mod": "herdr-glass-spaces"
-              },
-              "size": {
-                "weight": 1
-              },
-              "min": 90
+              "id": "sidebar-lists",
+              "type": "column",
+              "children": [
+                {
+                  "id": "spaces",
+                  "type": "block",
+                  "content": {
+                    "mod": "herdr-glass-spaces"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90
+                },
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "content": {
+                    "mod": "herdr-glass-agents"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90
+                }
+              ]
             },
             {
-              "id": "agents",
+              "id": "usage",
               "type": "block",
               "content": {
-                "mod": "herdr-glass-agents"
+                "mod": "kg-usage"
               },
               "size": {
-                "weight": 1
+                "px": 222
               },
-              "min": 90
+              "min": 60,
+              "max": 520
             }
-          ]
-        },
-        {
-          "id": "usage",
-          "type": "block",
-          "content": {
-            "mod": "kg-usage"
-          },
-          "size": {
-            "px": 204
-          }
+          ],
+          "resizable": true
         },
         {
           "id": "sidebar-footer",

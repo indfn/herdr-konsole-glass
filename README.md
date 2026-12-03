@@ -28,7 +28,9 @@ coding agents and following your GitHub work.
   window, its padding, the gaps, the terminal's padding and the accent colour.
 - **Claude usage** (sidebar, above Settings). If you use [claude-swap](https://pypi.org/project/claude-swap/)
   (`cswap`) for several Claude accounts, a bar per account for its usage limit, with a tick at the
-  even pace and the time to reset; the active account is marked. Click to refresh.
+  even pace and the time to reset. Tags show which account each machine (this one and every Herdr
+  machine) is on; click an account, then a machine, to switch that machine to it. It reads usage
+  every 1, 2, 5, 10 or 30 minutes (click the interval to change it). Drag its top edge to resize.
 
 ## Install
 
