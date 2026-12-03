@@ -22,8 +22,13 @@ coding agents and following your GitHub work.
   filter bar: `status:"In progress" repo:web-app -label:bug board:"To Do" priority:P1 size:M
   is:closed type:pr sort:updated-asc group:status`, plus chips that edit it. If a terminal named
   `conductor` runs, ↗ asks it to pick the issue up.
-- **Glass.** A slider dialog (tab bar button, or "Glass" in the palette) for how see-through the
-  terminal panes and the cards around them are.
+- **Glass.** A dialog (tab bar button, or "Glass" in the palette) that restyles the layout live:
+  for the terminal panes and for the cards around them, the background colour and opacity, the
+  outline's colour, opacity and thickness (and the focused pane's), corners and shadow; for the
+  window, its padding, the gaps, the terminal's padding and the accent colour.
+- **Claude usage** (sidebar, above Settings). If you use [claude-swap](https://pypi.org/project/claude-swap/)
+  (`cswap`) for several Claude accounts, a bar per account for its usage limit, with a tick at the
+  even pace and the time to reset; the active account is marked. Click to refresh.
 
 ## Install
 

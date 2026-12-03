@@ -1,6 +1,6 @@
 {
   "place": "none",
   "title": "Glass",
-  "overlay": { "kind": "dialog", "width": 420 },
-  "palette": [{ "title": "Glass: panel transparency", "command": "mod.open", "args": { "name": "kg-look" }, "words": "opacity transparency glass panels appearance" }]
+  "overlay": { "kind": "dialog", "width": 460, "height": 640 },
+  "palette": [{ "title": "Glass: panel colours, outlines and transparency", "command": "mod.open", "args": { "name": "kg-look" }, "words": "opacity transparency glass panels appearance colour color outline border thickness radius corners gap padding shadow accent" }]
 }

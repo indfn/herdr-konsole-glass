@@ -56,6 +56,16 @@
           ]
         },
         {
+          "id": "usage",
+          "type": "block",
+          "content": {
+            "mod": "kg-usage"
+          },
+          "size": {
+            "px": 204
+          }
+        },
+        {
           "id": "sidebar-footer",
           "type": "block",
           "content": {
