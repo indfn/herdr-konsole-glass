@@ -35,7 +35,9 @@ coding agents and following your GitHub work.
 
 - **Close or keep running.** The × on a tab or a pane asks: hide it and keep its programs running
   (a tab leaves the bar for the hidden button beside +, which lists hidden tabs to bring back; a
-  sub-agent goes back under its parent), or close it and end them.
+  sub-agent goes back under its parent), or end the program it names, and only that (plus its
+  sub-agents without a pane, which it lists). × on a pane that is only showing a sub-agent for now
+  goes back to the pane's own program and ends nothing.
 - **Right-click an agent** (or sub-agent) in Agents to open it beside the focused pane, on the
   right or below, go to it, or end it.
 

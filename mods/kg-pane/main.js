@@ -61,15 +61,19 @@ export default class Pane extends View {
   }
 
   // A terminal pane asks whether to end it or only hide it (kg-menu); a mod pane just closes.
-  // A pane showing another terminal for now (terminal.show, e.g. a sub-agent in its parent's
-  // pane) still belongs to its own terminal: its × only goes back, so nothing ends by surprise.
-  close(p, name) {
+  // A pane showing another terminal for now (terminal.show, e.g. a sub-agent in its parent's pane)
+  // still belongs to its own terminal, and only the focused pane says what it shows: focus it first,
+  // then either go back (ending nothing) or ask what to do with its own terminal (kg-menu).
+  close(p, name, cx) {
     if (!p.terminal) return run("pane.close", { pane: p.pane });
-    const f = focused();
-    if (f?.pane === p.pane && f.shown && f.shown !== p.terminal) return run("terminal.show", { pane: p.pane });
-    const parent = terminals().find(x => x.address === p.terminal)?.parent ?? null;
-    openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 300,
-      props: { menu: "close", kind: "pane", pane: p.pane, terminal: p.terminal, parent, title: name } });
+    run("pane.focus", { pane: p.pane });
+    cx.timer.after(60, () => {
+      const f = focused();
+      if (f?.pane === p.pane && f.shown && f.shown !== p.terminal) return run("terminal.show", { pane: p.pane });
+      const own = terminals().find(x => x.address === p.terminal);
+      openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 300,
+        props: { menu: "close", kind: "pane", pane: p.pane, terminal: p.terminal, parent: own?.parent ?? null, title: name } });
+    });
   }
 
   render(cx) {
@@ -106,7 +110,7 @@ export default class Pane extends View {
         .child(this.button(t, `ph-d-${pane}`, "split-down", "pane.split", { direction: "down", pane }))
         .child(this.button(t, `ph-z-${pane}`, p.zoomed ? "unzoom" : "zoom", "pane.zoom", { pane }))
         .child(div().id(`ph-x-${pane}`).p(3).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
-          .on_click((_e, cx) => { cx.stop_propagation(); this.close(p, name); })
+          .on_click((_e, cx) => { cx.stop_propagation(); this.close(p, name, cx); })
           .child(svg("mods/kg-pane/close.svg").size(14))));
   }
 }

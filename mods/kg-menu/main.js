@@ -1,8 +1,9 @@
 // kg-menu: Konsole Glass's small pop-up menus, opened at the pointer by other kg mods.
 // - props.menu "close": asked before a tab's or a pane's × closes it. Keep running hides it without
 //   ending anything (a tab is settled: out of the lists, back when shown or when an agent in it
-//   needs you; a pane is parked: a sub-agent goes back under its parent in Agents). End closes it
-//   and ends its programs, as the × did before.
+//   needs you; a pane is parked: a sub-agent goes back under its parent in Agents). End ends the
+//   one program it names (terminal.kill), whose pane then closes; never pane.close, which ends
+//   the pane's own terminal even while the pane shows another one.
 // - props.menu "hidden": the tab bar's hidden button; lists a space's hidden (settled) tabs, and
 //   picking one shows it again.
 // - props.menu "agent": right-click on an agent or sub-agent. Open here splits the focused pane and
@@ -58,7 +59,11 @@ export default class Menu extends View {
             run("tab.settle", { id: p.id });
             this.close();
           }),
-        item("end", "x", "Close and end its programs", null, () => { run("tab.close", { id: p.id, confirmed: true }); this.close(); }, true)];
+        item("end", "x", "Close and end its programs", (() => {
+          const ids = new Set(panes().filter(q => q.tab === p.id && q.terminal).map(q => q.terminal));
+          const kids = terminals().filter(x => ids.has(x.parent) && x.state !== "finished" && !ids.has(x.address));
+          return `Ends ${ids.size} program${ids.size === 1 ? "" : "s"}${kids.length ? ` and ${kids.length} sub-agent${kids.length === 1 ? "" : "s"}` : ""}`;
+        })(), () => { run("tab.close", { id: p.id, confirmed: true }); this.close(); }, true)];
     } else if (p.menu === "close" && p.kind === "pane") {
       // Say exactly what ends: the pane's own program, and its sub-agents that have no pane.
       const all = terminals();
@@ -66,14 +71,15 @@ export default class Menu extends View {
       const ownName = own?.name || own?.labels?.name || own?.program?.name || p.title || p.terminal;
       const withPane = new Set(panes().map(q => q.terminal));
       const kids = all.filter(x => x.parent === p.terminal && x.state !== "finished" && !withPane.has(x.address));
-      const f = focused();
-      const borrowed = f?.pane === p.pane && f.shown && f.shown !== p.terminal;
       items = [head(p.title ? `Close “${p.title}”` : "Close pane"),
-        ...(borrowed ? [item("back", "chevron-left", `Back to ${ownName}`, "Ends nothing", () => { run("terminal.show", { pane: p.pane }); this.close(); })] : []),
-        item("keep", "archive", "Hide, keep running", p.parent ? "It goes back under its parent in Agents" : "Out of view; hc ls still lists it",
-          () => { run("terminal.park", { terminal: p.terminal }); this.close(); }),
+        // Only a sub-agent can be hidden from a pane: it goes back under its parent. A top-level
+        // program would vanish from Herdr, so it is hidden with its tab instead.
+        p.parent
+          ? item("keep", "archive", "Hide, keep running", "It goes back under its parent in Agents",
+            () => { run("terminal.park", { terminal: p.terminal }); this.close(); })
+          : div().px(10).py(4).text_size(11).text_color(t.dim).child("To keep it running out of view, hide its tab (× on the tab)."),
         item("end", "x", `Close and end ${ownName}`, kids.length ? `Also ends its ${kids.length} sub-agent${kids.length === 1 ? "" : "s"}: ${kids.map(k => k.name || k.address).join(", ")}` : null,
-          () => { run("pane.close", { pane: p.pane }); this.close(); }, true)];
+          () => { run("terminal.kill", { terminal: p.terminal }); this.close(); }, true)];
     } else if (p.menu === "hidden") {
       const tabs = (spaces().find(s => s.id === p.space)?.tabs ?? []).filter(x => x.settled);
       items = [head("Hidden tabs, still running"),
