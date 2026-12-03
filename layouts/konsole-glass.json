@@ -43,28 +43,38 @@
               "min": 90
             },
             {
-              "id": "agents",
-              "type": "block",
-              "content": {
-                "mod": "herdr-glass-agents"
-              },
+              "id": "agents-usage",
+              "type": "column",
+              "children": [
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "content": {
+                    "mod": "herdr-glass-agents"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90
+                },
+                {
+                  "id": "usage",
+                  "type": "block",
+                  "content": {
+                    "mod": "kg-usage"
+                  },
+                  "size": {
+                    "px": 240
+                  },
+                  "min": 90,
+                  "max": 520,
+                  "hidden": true
+                }
+              ],
               "size": {
                 "weight": 1
               },
-              "min": 90
-            },
-            {
-              "id": "usage",
-              "type": "block",
-              "content": {
-                "mod": "kg-usage"
-              },
-              "size": {
-                "px": 240
-              },
-              "min": 90,
-              "max": 520,
-              "hidden": true
+              "min": 180
             }
           ]
         },
