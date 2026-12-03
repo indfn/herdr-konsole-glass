@@ -67,8 +67,7 @@
                     "px": 252
                   },
                   "min": 90,
-                  "max": 520,
-                  "hidden": true
+                  "max": 520
                 }
               ],
               "size": {

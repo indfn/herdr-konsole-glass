@@ -6,9 +6,10 @@
 // differently). Usage comes from `cswap list --json` here, on a timer you pick (cswap asks
 // Anthropic each time); the machines' accounts come from the quicker `cswap status`.
 // Styled after Herdr Glass's Agents list, which sits above it in the same column.
+// Without cswap installed it hides its own block (Glass → Window → Claude usage brings it back).
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, machines, theme, window } from "herdr";
+import { exec, machines, theme, window, run } from "herdr";
 
 const EVERY = [1, 2, 5, 10, 30]; // minutes
 // Konsole's blue, yellow and red, softened so the bars sit in the glass rather than on it.
@@ -42,8 +43,16 @@ export default class Usage extends View {
   load(cx) {
     this.at = Date.now();
     cx.spawn(async (cx) => {
+      let r;
+      try { r = await exec("cswap", ["list", "--json"], { timeout: 60000 }); }
+      catch (e) {
+        // exec rejects when the program can't start: no cswap here. The block hides itself; Glass →
+        // Window → Claude usage shows it again once cswap is installed.
+        this.error = "cswap isn't installed (claude-swap). Hide this in Glass → Window.";
+        if (!this.accounts) run("layout.hide", { id: "usage" });
+        return cx.notify();
+      }
       try {
-        const r = await exec("cswap", ["list", "--json"], { timeout: 60000 });
         if (r.code !== 0) throw new Error(r.stderr.trim().split("\n").pop() || `cswap exited ${r.code}`);
         const d = JSON.parse(r.stdout);
         this.accounts = d.accounts ?? [];

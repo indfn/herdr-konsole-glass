@@ -27,7 +27,7 @@ coding agents and following your GitHub work.
   outline's colour, opacity and thickness (and the focused pane's), corners and shadow; for the
   window, its padding, the gaps, the terminal's padding, the accent colour and the usage block.
   The tick on each usage bar is the even pace: past it, the account runs out before its reset.
-- **Claude usage** (sidebar, above Settings; off by default, turn it on in Glass → Window). If you use [claude-swap](https://pypi.org/project/claude-swap/)
+- **Claude usage** (sidebar, under Agents). If you use [claude-swap](https://pypi.org/project/claude-swap/)
   (`cswap`) for several Claude accounts, a bar per account for its usage limit, with a tick at the
   even pace and the time to reset. Tags show which account each machine (this one and every Herdr
   machine) is on; click an account, then a machine, to switch that machine to it. It reads usage
@@ -43,14 +43,25 @@ coding agents and following your GitHub work.
 
 ## Install
 
-Open Herdr once, install FiraCode Nerd Font, git, and the GitHub CLI (`gh auth login`; the PRs and
+Open Herdr once, install FiraCode Nerd Font, Geist (the UI font), git, and the GitHub CLI (`gh auth login`; the PRs and
 Todo panels use it, with the `read:org` and `project` scopes for boards). Then, from this repo:
 
 - Linux, macOS: `./scripts/install.sh` (or `--link` to symlink, so `git pull` updates it)
 - Windows: `powershell -ExecutionPolicy Bypass -File scripts\install.ps1`
 
 Both install Herdr Glass first if it isn't there, then switch to Konsole Glass. Ctrl+Shift+L
-switches layouts. Herdr doesn't notice edits made through symlinks: switch layouts to reload.
+switches layouts. Herdr doesn't notice edits made through symlinks: restart Herdr to reload.
+
+They also apply `settings/settings.json`, the rest of the look: zoom 0.9, FiraCode at weight 550
+without ligatures, line height 0.8, cell width 0.95, the Geist UI font (and sounds on, telemetry
+off). It's merged over your Herdr settings, and your old file is kept as `settings.json.bak-<time>`.
+Skip it with `--no-settings` (Windows: `-NoSettings`).
+
+### Without cswap
+
+The Claude usage block needs [claude-swap](https://pypi.org/project/claude-swap/) (`cswap`). Without
+it, the block hides itself the first time it looks. To hide or show it yourself: Glass (the sliders
+button in the tab bar) → Window → Claude usage → Hidden or Shown.
 
 ## Rendering the shader
 

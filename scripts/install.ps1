@@ -1,7 +1,10 @@
 # Install Konsole Glass on Windows: Herdr Glass (at the commit it was built on), then this repo.
 # Copies files; edit them in Herdr's home afterwards, or re-run after a git pull.
-# Run from this repo:  powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+# Run from this repo:  powershell -ExecutionPolicy Bypass -File scripts\install.ps1 [-NoSettings]
+# settings\settings.json (fonts, zoom, line height) is merged over Herdr's settings.json unless
+# -NoSettings; the old file is kept beside it as settings.json.bak-<time>.
 # Needs git. Open Herdr once first.
+param([switch]$NoSettings)
 $ErrorActionPreference = "Stop"
 $Rev = "ec845db"
 $HerdrHome = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $HOME ".config\herdr-app" }
@@ -22,9 +25,20 @@ try {
     Put $_.FullName (Join-Path $HerdrHome $_.FullName.Substring($Pkg.Length + 1))
   }
 } finally { Remove-Item -Recurse -Force $Tmp }
+if (-not $NoSettings) {
+  $S = Join-Path $HerdrHome "settings.json"
+  $Ours = Get-Content (Join-Path $Repo "settings\settings.json") -Raw | ConvertFrom-Json
+  if (Test-Path $S) {
+    Copy-Item $S "$S.bak-$(Get-Date -Format yyyyMMdd-HHmmss)"
+    $Theirs = Get-Content $S -Raw | ConvertFrom-Json
+    foreach ($p in $Ours.PSObject.Properties) { $Theirs | Add-Member -Force -NotePropertyName $p.Name -NotePropertyValue $p.Value }
+    $Ours = $Theirs
+  }
+  $Ours | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 $S
+}
 if (Get-Command herdr-app -ErrorAction SilentlyContinue) {
   Get-ChildItem (Join-Path $HerdrHome "mods") -Directory -Filter "*glass*" | ForEach-Object { herdr-app check $_.FullName | Select-Object -Last 1 }
   Get-ChildItem (Join-Path $HerdrHome "mods") -Directory -Filter "kg-*" | ForEach-Object { herdr-app check $_.FullName | Select-Object -Last 1 }
   herdr-app do layout.switch '{"name":"konsole-glass"}'
 }
-Write-Host "Konsole Glass installed in $HerdrHome. Also install FiraCode Nerd Font, gh (then gh auth login) and git."
+Write-Host "Konsole Glass installed in $HerdrHome. Also install FiraCode Nerd Font, Geist, gh (then gh auth login) and git."
