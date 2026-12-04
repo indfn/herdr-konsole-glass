@@ -17,6 +17,14 @@ const level = (pct, t) => (pct >= 90 ? "#e06c75" : pct >= 75 ? "#fdbc4b" : t.acc
 const ago = (ms) => { const s = Math.round((Date.now() - ms) / 1000); return s < 60 ? "just now" : `${Math.floor(s / 60)}m ago`; };
 const emailIn = (text) => /([^\s()<>]+@[^\s()<>]+)/.exec(text)?.[1] ?? null;
 
+// Time left until an ISO time, like cswap's countdown ("1d 4h", "3h 12m", "8m").
+function until(iso) {
+  const ms = Date.parse(iso) - Date.now();
+  if (!(ms > 0)) return iso ? "resetting" : null;
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+}
+
 export default class Usage extends View {
   init(_props, cx) {
     this.accounts = null;
@@ -102,7 +110,10 @@ export default class Usage extends View {
           .left(`${Math.min(100, w.expectedPct)}%`)));
     };
     const row = (a) => {
-      const u = a.usage ?? {};
+      // A maxed-out account's usage can't be read (Anthropic refuses it until the reset); cswap keeps
+      // the last reading, so show that, counting down from its reset time.
+      const stale = !a.usage && a.lastGoodUsage;
+      const u = a.usage ?? a.lastGoodUsage ?? {};
       const windows = [u.fiveHour && ["5h", u.fiveHour], u.sevenDay && ["7d", u.sevenDay]].filter(Boolean);
       const name = a.alias || a.email?.split("@")[0] || `#${a.number}`;
       const main = u.sevenDay ?? u.fiveHour;
@@ -111,7 +122,7 @@ export default class Usage extends View {
       const pace = main?.expectedPct != null ? ` · pace ${Math.round(main.expectedPct)}%` : "";
       return v_flex().id(`acct-${a.number}`).gap(5).px(8).py(6).rounded(8).cursor_pointer()
         .when(open, el => el.bg(t.hover)).hover(s => s.bg(t.hover))
-        .tooltip(main ? `${a.email}\n${Math.round(main.pct)}% used${pace}, resets ${main.clock ?? main.countdown ?? ""}` : a.email)
+        .tooltip(main ? `${a.email}\n${Math.round(main.pct)}% used${pace}, resets ${main.clock ?? main.countdown ?? ""}${stale ? "\nLast reading; can't be read again until the reset" : ""}` : a.email)
         .on_click((_e, cx) => { this.open = open ? null : a.email; this.note = null; cx.notify(); })
         .child(h_flex().gap(6).items_center()
           .child(div().min_w(0).truncate().text_size(12.5).text_color(on.length ? t.foreground : t.muted).child(name))
@@ -119,7 +130,7 @@ export default class Usage extends View {
             .when(Boolean(m), el => el.child(div().text_size(10).text_color(t.dim).child(m)))))
           .child(div().flex_1())
           .child(div().flex_none().text_size(11).text_color(t.dim).child(
-            a.usageStatus !== "ok" || !main ? (a.usageStatus ?? "no data") : `${Math.round(main.pct)}% · ${main.countdown ?? ""}`)))
+            !main ? (a.usageStatus ?? "no data") : `${Math.round(main.pct)}% · ${(stale ? until(main.resetsAt) : null) ?? main.countdown ?? ""}`)))
         .children(windows.map(([w, x]) => windows.length > 1
           ? h_flex().gap(6).items_center().child(div().w(14).text_size(9.5).text_color(t.dim).child(w)).child(div().flex_1().child(bar(x)))
           : bar(x)))
