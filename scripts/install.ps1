@@ -15,6 +15,8 @@ git clone -q https://github.com/noah4520/herdr-glass $Tmp
 git -C $Tmp checkout -q $Rev
 function Put($From, $To) {
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $To) | Out-Null
+  # A folder copied onto one that exists lands inside it (mods\x\x on a re-run): copy its contents.
+  if (Test-Path $From -PathType Container) { New-Item -ItemType Directory -Force $To | Out-Null; $From = "$From\*" }
   Copy-Item -Recurse -Force $From $To
 }
 try {
