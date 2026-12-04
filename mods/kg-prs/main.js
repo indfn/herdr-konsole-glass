@@ -94,7 +94,8 @@ export default class Prs extends View {
   render(cx) {
     const t = theme();
     const space = this.space();
-    if (space?.id !== this.lastSpace) { this.lastSpace = space?.id; if (this.scope === "repo") this.refresh(cx); }
+    // refresh() notifies, which isn't allowed while rendering: run it just after.
+    if (space?.id !== this.lastSpace) { this.lastSpace = space?.id; if (this.scope === "repo") cx.timer.after(0, (cx) => this.refresh(cx)); }
     const color = { passed: t.done, failed: "#ed1515", running: t.working, queued: "#fdbc4b", skipped: t.dim, none: t.dim };
     const ciIcon = (state, size = 14) => state === "running"
       ? svg("mods/workspace-chrome/spinner.svg").size(size).text_color(color.running).spin(900)
