@@ -10,6 +10,8 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, machines, theme, window, run } from "herdr";
+// A colour with this alpha; a theme colour that already has one (#rrggbbaa) keeps only #rrggbb.
+const alpha = (color, aa) => color.slice(0, 7) + aa;
 
 const EVERY = [1, 2, 5, 10, 30]; // minutes
 // Konsole's blue, yellow and red, softened so the bars sit in the glass rather than on it.
@@ -140,7 +142,7 @@ export default class Usage extends View {
             const here = this.active[m ?? ""] === a.email;
             const busy = this.busy === `${a.email}@${m ?? ""}`;
             return h_flex().id(`sw-${a.number}-${m ?? "here"}`).gap(4).items_center().h(20).px(7).rounded(6)
-              .border(1).border_color(here ? t.accent + "59" : t.border).text_size(10.5)
+              .border(1).border_color(here ? alpha(t.accent, "59") : t.border).text_size(10.5)
               .text_color(here ? t.accent : t.muted)
               .when(!here, el => el.hover(s => s.bg(t.hover).text_color(t.foreground)))
               .on_click((_e, cx) => { cx.stop_propagation(); if (!here && !this.busy) this.switchTo(a, m, cx); cx.notify(); })

@@ -11,6 +11,8 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { props, run, theme, closeOverlay, panes, focused, spaces, terminals } from "herdr";
+// A colour with this alpha; a theme colour that already has one (#rrggbbaa) keeps only #rrggbb.
+const alpha = (color, aa) => color.slice(0, 7) + aa;
 
 
 export default class Menu extends View {
@@ -46,7 +48,7 @@ export default class Menu extends View {
     const t = theme();
     const p = props() ?? {};
     const item = (id, icon, label, hint, action, danger) => h_flex().id(id).gap(10).items_start().px(10).py(7).rounded(7)
-      .hover(s => s.bg(danger ? t.blocked + "26" : t.hover))
+      .hover(s => s.bg(danger ? alpha(t.blocked, "26") : t.hover))
       .on_click((_e, cx) => { cx.stop_propagation(); if (this.done) return; this.done = true; action(cx); })
       .child(svg(`mods/workspace-chrome/${icon}.svg`).size(14).mt(1).flex_none().text_color(danger ? t.blocked : t.muted))
       .child(v_flex().gap(1).min_w(0)

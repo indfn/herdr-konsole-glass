@@ -1,9 +1,10 @@
 # "Fluted Glass" (21st.dev Shader Builder, adapted from Paper Shaders, Apache-2.0) ported from its
 # WebGL1 fragment shader to numpy, with the recipe's uniforms. Herdr can't run shaders, so this renders
-# a frame for the window background. float32 throughout, as the GPU computes it (the hashes depend on
-# it). Usage: fluted_glass.py out.png W H [seconds]
+# a frame for the window background, blurred: Herdr can't blur what's behind its panels, so the picture
+# comes frosted (the grain goes on after, sharp). float32 throughout, as the GPU computes it (the hashes
+# depend on it). Usage: fluted_glass.py out.png W H [seconds] [blur: a share of the shorter side, 0.004]
 import sys, numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 f32 = np.float32
 COLORS = np.array([(0.00784, 0.00392, 0.03922), (0.01569, 0.01961, 0.18039),
@@ -46,7 +47,7 @@ def grain_hash(x, y):
     p += (p * (p[..., [1, 2, 0]] + f32(33.33))).sum(-1, keepdims=True)
     return fract((p[..., 0] + p[..., 1]) * p[..., 2])
 
-def render(w, h, seconds):
+def render(w, h, seconds, blur=0.004):
     t = f32(seconds * TIME_SCALE)
     y, x = np.mgrid[0:h, 0:w].astype(f32)
     fy, fx = (h - 1 - y) + f32(0.5), x + f32(0.5)               # gl_FragCoord: origin bottom-left
@@ -67,9 +68,13 @@ def render(w, h, seconds):
     s = np.clip((np.abs(cell) - f32(0.18)) / f32(0.32), 0, 1); shadow = smooth01(s)
     col = palette(np.clip(field + highlight * f32(0.3), 0, 1)) * (f32(0.72) + highlight * f32(0.42) - shadow * f32(0.12))[..., None]
     col = (col - f32(0.5)) * f32(CONTRAST) + f32(0.5)
+    if blur > 0:
+        img = Image.fromarray((np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur * min(w, h)))
+        col = np.asarray(img).astype(f32) / f32(255)
     col += ((grain_hash(fx + f32(SEED * 17), fy + f32(SEED * 31)) - f32(0.5)) * f32(GRAIN))[..., None]
     return (np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 if __name__ == "__main__":
     out, w, h = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    Image.fromarray(render(w, h, float(sys.argv[4]) if len(sys.argv) > 4 else 8.0)).save(out)
+    a = sys.argv[4:]
+    Image.fromarray(render(w, h, float(a[0]) if a else 8.0, float(a[1]) if len(a) > 1 else 0.004)).save(out)
