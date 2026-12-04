@@ -4,6 +4,12 @@ A [Herdr](https://herdr.dev) layout built on [Herdr Glass](https://github.com/no
 KDE Konsole's colours on glass panels over a "Mesh drift" shader background, plus panels for running
 coding agents and following your GitHub work.
 
+![Konsole Glass: sidebar with spaces, agents and Claude usage; two terminal panes on glass over the Moss Haze background](screenshots/konsole-glass.png)
+
+| Appearance: glass level and background | Glass: colours, opacity, outlines and spacing |
+| --- | --- |
+| ![The Appearance dialog listing the backgrounds](screenshots/appearance.png) | ![The Glass dialog with pane colours and sliders](screenshots/glass-dialog.png) |
+
 ## What's in it
 
 - **Konsole colours.** The `konsole-clear` theme is Konsole's "Clear" scheme: Nord `#2e3440`
