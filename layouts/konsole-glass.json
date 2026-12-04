@@ -96,7 +96,7 @@
       },
       "min": 44,
       "max": 480,
-      "background": "#15171d99",
+      "background": "#2e3440a6",
       "border": {
         "width": 1,
         "color": "#88c0d026"
@@ -125,7 +125,7 @@
           "size": {
             "px": 42
           },
-          "background": "#15171d99",
+          "background": "#2e3440a6",
           "border": {
             "width": 1,
             "color": "#88c0d026"
@@ -220,7 +220,7 @@
               "min": 300,
               "max": 900,
               "hidden": true,
-              "background": "#15171d99",
+              "background": "#2e3440a6",
               "border": {
                 "width": 1,
                 "color": "#88c0d026"
@@ -240,7 +240,7 @@
           "size": {
             "px": 30
           },
-          "background": "#15171d99",
+          "background": "#2e3440a6",
           "border": {
             "width": 1,
             "color": "#88c0d026"

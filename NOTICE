@@ -21,4 +21,5 @@ mods/kg-status is Herdr Glass's herdr-glass-status mod (MIT), itself a clone of 
 `workspace-status` mod 0.1.18 (Apache-2.0). Change: a button listing the shown space's hidden tabs.
 
 mods/herdr-glass-bg/main.js replaces Herdr Glass's herdr-glass-bg main.js (MIT) at the commit install.ps1
-uses. Change: Appearance opens the backgrounds folder with Explorer on Windows.
+uses. Changes, for Windows (no sh, ls or xdg-open there): Explorer opens the backgrounds folder,
+PowerShell copies the presets and cmd lists the folder; a folder it can't list no longer puts Default back.

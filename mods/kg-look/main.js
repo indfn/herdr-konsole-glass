@@ -11,8 +11,8 @@ import { v_flex, h_flex, InputState, Input, SliderState, Slider, SliderTrack, Sl
 import { layout, run, theme, closeOverlay, props } from "herdr";
 
 const DEFAULTS = {
-  pane: { bg: "#2e3440", bgA: 88, line: "#ffffff", lineA: 8, lineW: 1, focus: "#3daee9", focusA: 40, focusW: 1, radius: 16, gap: 10 },
-  card: { bg: "#232831", bgA: 65, line: "#88c0d0", lineA: 15, lineW: 1, radius: 16, shadow: "lg" },
+  pane: { bg: "#2e3440", bgA: 65, line: "#ffffff", lineA: 8, lineW: 1, focus: "#88c0d0", focusA: 40, focusW: 1, radius: 16, gap: 10 },
+  card: { bg: "#2e3440", bgA: 65, line: "#88c0d0", lineA: 15, lineW: 1, radius: 16, shadow: "lg" },
   win: { padding: 10, gap: 10, padV: 14, padH: 16, accent: "#3daee9", usage: true },
 };
 const CARDS = ["sidebar", "tabs", "panel", "status"];

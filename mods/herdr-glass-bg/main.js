@@ -34,6 +34,22 @@ else
 fi
 cp -n default-bg.png "$2/Sunset.png"
 touch "$2/.glass-presets-2"`;
+// The same in PowerShell, for Windows (no sh, cp or ls there).
+const SEED_PS = String.raw`param($m, $d)
+if (Test-Path -LiteralPath "$d\.glass-presets-2") { return }
+New-Item -ItemType Directory -Force -Path $d | Out-Null
+if (Test-Path -LiteralPath "$d\.glass-presets-copied") {
+  $g = "$d\Graphite.jpg"
+  if ((Test-Path -LiteralPath $g) -and (Get-FileHash -LiteralPath $g).Hash -eq (Get-FileHash -LiteralPath "$m\presets\graphite.jpg").Hash) { Remove-Item -LiteralPath $g }
+  Remove-Item -LiteralPath "$d\.glass-presets-copied"
+} else {
+  foreach ($n in 'Ocean','Forest','Violet','Rose','Aurora') { if (-not (Test-Path -LiteralPath "$d\$n.jpg")) { Copy-Item -LiteralPath "$m\presets\$($n.ToLower()).jpg" "$d\$n.jpg" } }
+}
+if (-not (Test-Path -LiteralPath "$d\Sunset.png")) { Copy-Item -LiteralPath "$m\default-bg.png" "$d\Sunset.png" }
+New-Item -ItemType File -Force -Path "$d\.glass-presets-2" | Out-Null`;
+const onWindows = () => window()?.platform === "windows";
+const winPath = (p) => p.replaceAll("/", "\\");
+const psQuote = (s) => `'${s.replaceAll("'", "''")}'`;
 // The image grid: three 170px tiles a row in the 580px dialog, each row 144px tall with
 // its gap (measured). Past two rows it scrolls, with the scrollbar always shown.
 const PER_ROW = 3, TILE_ROW = 144, GRID_ROWS = 2;
@@ -112,7 +128,10 @@ export default class Background extends View {
 
   load(cx) {
     cx.spawn(async (cx) => {
-      await exec("sh", ["-c", SEED, "seed", `${appHome()}/mods/herdr-glass-bg`, this.dir()]);
+      const mod = `${appHome()}/mods/herdr-glass-bg`;
+      await (onWindows()
+        ? exec("powershell", ["-NoProfile", "-NonInteractive", "-Command", `& {${SEED_PS}} ${psQuote(winPath(mod))} ${psQuote(winPath(this.dir()))}`])
+        : exec("sh", ["-c", SEED, "seed", mod, this.dir()])).catch(() => null);
       try {
         const d = JSON.parse((await readTextFile(this.file())) ?? "{}");
         this.read(d);
@@ -121,16 +140,19 @@ export default class Background extends View {
     });
   }
 
-  // Rereads backgrounds/. A picture from there that's in use but gone puts Default back.
+  // Rereads backgrounds/. A picture from there that's in use but gone puts Default back; a folder
+  // that can't be listed (no `ls` on Windows put Default back every time) leaves it alone.
   async scan(cx) {
-    const r = await exec("ls", ["-1", this.dir()]);
-    const files = r.code === 0 ? r.stdout.split("\n").filter(n => IMAGE.test(n)).sort().map(n => `backgrounds/${n}`) : [];
+    const r = await (onWindows()
+      ? exec("cmd", ["/d", "/c", "dir", "/b", winPath(this.dir())])
+      : exec("ls", ["-1", this.dir()])).catch(() => ({ code: 1 }));
+    const files = r.code === 0 ? r.stdout.split(/\r?\n/).filter(n => IMAGE.test(n)).sort().map(n => `backgrounds/${n}`) : [];
     const images = [DEFAULT, ...files];
     if (images.join("\n") !== this.images.join("\n")) {
       this.images = images;
       cx.notify();
     }
-    if (this.current?.startsWith("backgrounds/") && !files.includes(this.current) && !SHIPPED.includes(shared("layout"))) {
+    if (r.code === 0 && this.current?.startsWith("backgrounds/") && !files.includes(this.current) && !SHIPPED.includes(shared("layout"))) {
       this.apply(DEFAULT, cx);
     }
   }
