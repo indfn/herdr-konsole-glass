@@ -69,7 +69,7 @@ button in the tab bar) → Window → Claude usage → Hidden or Shown.
 
     python3 shader/mesh_drift.py "backgrounds/Mesh Drift.png" 2560 1600 8   # the background
     python3 shader/mesh_drift.py assets mods/kg-hero                      # the banner's fields and grain
-    python3 shader/fluted_glass.py "backgrounds/Fluted Glass.png" 2560 1600 8   # blur 0.008 of the shorter side; a 5th argument changes it
+    python3 shader/fluted_glass.py "backgrounds/Fluted Glass.png" 2560 1600 8   # blur 0.006 of the shorter side; a 5th argument changes it
 
 Needs numpy and Pillow.
 
