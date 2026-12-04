@@ -34,11 +34,15 @@ if (-not $NoSettings) {
     foreach ($p in $Ours.PSObject.Properties) { $Theirs | Add-Member -Force -NotePropertyName $p.Name -NotePropertyValue $p.Value }
     $Ours = $Theirs
   }
-  $Ours | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 $S
+  # Windows PowerShell's Set-Content -Encoding utf8 writes a BOM; write without one.
+  [IO.File]::WriteAllText($S, ($Ours | ConvertTo-Json -Depth 10), (New-Object Text.UTF8Encoding $false))
 }
+# herdr-app is a window program: PowerShell neither waits for it nor shows what it prints.
+function Herdr { $o = [IO.Path]::GetTempFileName()
+  $p = Start-Process herdr-app -ArgumentList $args -Wait -PassThru -NoNewWindow -WorkingDirectory $HerdrHome -RedirectStandardOutput $o -RedirectStandardError "$o.err"
+  Write-Host "$($args -join " "): $(Get-Content $o, "$o.err" | Select-Object -Last 1)"; Remove-Item $o, "$o.err"; $p.ExitCode }
 if (Get-Command herdr-app -ErrorAction SilentlyContinue) {
-  Get-ChildItem (Join-Path $HerdrHome "mods") -Directory -Filter "*glass*" | ForEach-Object { herdr-app check $_.FullName | Select-Object -Last 1 }
-  Get-ChildItem (Join-Path $HerdrHome "mods") -Directory -Filter "kg-*" | ForEach-Object { herdr-app check $_.FullName | Select-Object -Last 1 }
-  herdr-app do layout.switch '{"name":"konsole-glass"}'
+  Get-ChildItem (Join-Path $HerdrHome "mods") -Directory | Where-Object { $_.Name -like "*glass*" -or $_.Name -like "kg-*" } | ForEach-Object { $null = Herdr check "mods\$($_.Name)" }
+  $null = Herdr do layout.switch '{\"name\":\"konsole-glass\"}'
 }
 Write-Host "Konsole Glass installed in $HerdrHome. Also install FiraCode Nerd Font, Geist, gh (then gh auth login) and git."
