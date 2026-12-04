@@ -17,6 +17,10 @@ The SVG icons follow Lucide (https://lucide.dev, ISC, licenses/Lucide-ISC.txt).
 
 shader/mesh_drift.py ports a "Mesh drift" fragment shader made with the 21st.dev Shader Builder.
 
+shader/fluted_glass.py ports the "Fluted Glass" shader made with the 21st.dev Shader Builder, adapted
+from Paper Shaders (https://shaders.paper.design/fluted-glass, Apache-2.0,
+licenses/Herdr-Apache-2.0.txt holds the licence text); backgrounds/Fluted Glass.png is a frame of it.
+
 mods/kg-status is Herdr Glass's herdr-glass-status mod (MIT), itself a clone of Herdr's
 `workspace-status` mod 0.1.18 (Apache-2.0). Change: a button listing the shown space's hidden tabs.
 

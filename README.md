@@ -11,7 +11,9 @@ coding agents and following your GitHub work.
 - **Mesh drift background.** A frame of the Mesh drift shader (made with the 21st.dev Shader
   Builder), and a sidebar banner where its colour fields drift live. Herdr mods can't run WebGL and
   images don't animate, so `shader/mesh_drift.py` ports the GLSL to numpy and renders the frames;
-  the banner moves the fields on Herdr's native animations, at the shader's own periods.
+  the banner moves the fields on Herdr's native animations, at the shader's own periods. Also
+  in the Appearance dialog: Fluted Glass (a frame of that 21st.dev shader, `shader/fluted_glass.py`)
+  and Moss Haze (a 21st.dev shader export).
 - **Inbox** (tab bar, with a count). Every agent waiting on you, on every machine Herdr knows,
   sub-agents included: what its screen asks, how long it has waited, and buttons to answer
   (1/2/3, Enter, Esc) or type a reply. Finished and working agents below.
@@ -63,10 +65,11 @@ The Claude usage block needs [claude-swap](https://pypi.org/project/claude-swap/
 it, the block hides itself the first time it looks. To hide or show it yourself: Glass (the sliders
 button in the tab bar) → Window → Claude usage → Hidden or Shown.
 
-## Rendering the shader
+## Rendering the shaders
 
     python3 shader/mesh_drift.py "backgrounds/Mesh Drift.png" 2560 1600 8   # the background
     python3 shader/mesh_drift.py assets mods/kg-hero                      # the banner's fields and grain
+    python3 shader/fluted_glass.py "backgrounds/Fluted Glass.png" 2560 1600 8
 
 Needs numpy and Pillow.
 
