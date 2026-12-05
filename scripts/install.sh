@@ -20,11 +20,13 @@ fi
 LINK=0; SETTINGS=1
 for a in "$@"; do case "$a" in --link) LINK=1 ;; --no-settings) SETTINGS=0 ;; *) echo "unknown option $a" >&2; exit 1 ;; esac; done
 cd "$REPO"
-for f in layouts/konsole-glass.json layouts/konsole-glass.svg themes/konsole-clear.json "backgrounds/Mesh Drift.png" mods/kg-*; do
+put() { if [ "$LINK" = 1 ]; then ln -sf "$REPO/$1" "$HOME_DIR/$1"; else cp -R "$1" "$HOME_DIR/$1"; fi; }
+# Everything install.ps1 installs on Windows.
+for f in layouts/* themes/* backgrounds/* mods/kg-*; do
   [ -e "$HOME_DIR/$f" ] && { echo "$HOME_DIR/$f exists; remove it to reinstall." >&2; exit 1; }
-  mkdir -p "$HOME_DIR/$(dirname "$f")"
-  if [ "$LINK" = 1 ]; then ln -s "$REPO/$f" "$HOME_DIR/$f"; else cp -R "$f" "$HOME_DIR/$f"; fi
+  mkdir -p "$HOME_DIR/$(dirname "$f")"; put "$f"
 done
+rm -f "$HOME_DIR/mods/herdr-glass-bg/main.js"; put mods/herdr-glass-bg/main.js  # replaces Herdr Glass's version
 if [ "$SETTINGS" = 1 ]; then
   s="$HOME_DIR/settings.json"
   if [ ! -e "$s" ]; then cp settings/settings.json "$s"
