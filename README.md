@@ -23,6 +23,11 @@ coding agents and following your GitHub work.
 - **Inbox** (tab bar, with a count). Every agent waiting on you, on every machine Herdr knows,
   sub-agents included: what its screen asks, how long it has waited, and buttons to answer
   (1/2/3, Enter, Esc) or type a reply. Finished and working agents below.
+- **Questions** (tab bar, `?` with a count and countdown). Questions Claude sessions ask with
+  AskUserQuestion, from every machine, as a queue of cards: click an option (several for
+  multi-select), type your own answer, or send it back to the session's own dialog. Unanswered,
+  the session picks its recommended option when the countdown ends. A new question opens the
+  dialog by itself. Needs `claude-ask` and its hook on the machine that asks (indfn/dotfiles).
 - **PRs.** Open pull requests for the focused space's repo, yours, or your whole org, grouped by repo.
   Each shows its CI (running, queued, passed, failed, with counts), review state, draft, conflicts
   and `ready-to-merge`. Click one to list its checks.
