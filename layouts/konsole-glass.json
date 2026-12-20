@@ -120,20 +120,6 @@
                 "mod": "kg-tabs"
               },
               "window_drag": true
-            },
-            {
-              "id": "asks",
-              "type": "block",
-              "content": {
-                "mod": "kg-ask",
-                "props": {
-                  "badge": true
-                }
-              },
-              "size": {
-                "px": 96
-              },
-              "window_drag": false
             }
           ],
           "size": {
@@ -189,6 +175,13 @@
                   "id": "panel-body",
                   "type": "stack",
                   "children": [
+                    {
+                      "id": "asks",
+                      "type": "block",
+                      "content": {
+                        "mod": "kg-ask"
+                      }
+                    },
                     {
                       "id": "inbox",
                       "type": "block",

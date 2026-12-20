@@ -1,15 +1,18 @@
-// kg-tabs: Herdr Glass's tab bar with Inbox, PRs and Todo panel buttons (Konsole Glass).
+// kg-tabs: Herdr Glass's tab bar with Questions, PRs and Todo panel buttons (Konsole Glass).
+// Questions (kg-ask): this bar reads the Claude question queues (`claude-ask ls --json`, here and on each
+// ready machine, every 4 s while the window is visible), shares them as "kg-ask.list", shows the count and
+// the nearest countdown, and opens the Questions panel when a new one arrives.
 // glass: a clone of Herdr's `tabs` mod 0.1.18 (Apache-2.0, see NOTICE), changed for Herdr Glass:
 // no bottom border, since the bar sits in a glass card with its own border, and the
 // sidebar's spacing: tab pills 8px from the card's edge with an 8px radius, 26px high like
 // the panel buttons. Blocks after it in its row (a mod's own panel button) get the edge.
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, terminals, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, exec, machines, checking } from "herdr";
 
 
 // Konsole Glass panels, always offered; Files and Changes follow the welcome's choice.
-const OURS = ["inbox", "prs", "todo"];
+const OURS = ["asks", "prs", "todo"];
 
 // glass: true when this mod's block has blocks after it in its row, such as a mod's own
 // panel button; then they carry the bar's right edge and this one ends with the 3px gap.
@@ -45,8 +48,16 @@ function label(tab, lead) {
   return (tab.name === prog || !tab.named) && telling ? live : base;
 }
 
+const left = (s) => (s <= 0 ? "0:00" : s < 3600 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : `${Math.floor(s / 3600)}h`);
+
 export default class Tabs extends View {
-  init() {
+  init(_props, cx) {
+    this.asksSeen = new Set(); // questions the panel has already opened for
+    if (!checking()) {
+      this.readAsks(cx);
+      cx.timer.every(4000, (cx) => { if (window()?.visible) this.readAsks(cx); });
+      cx.timer.every(1000, (cx) => { if ((shared("kg-ask.list") ?? []).length) cx.notify(); }); // the countdown
+    }
     this.pressed = null;
     this.scroll = ScrollHandle.new();
     try { this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}"); } catch { this.panels = {}; }
@@ -75,6 +86,31 @@ export default class Tabs extends View {
     s.steps++;
     s.last = now;
     run(e.delta.y > 0 ? "tab.prev" : "tab.next");
+  }
+
+  // Every machine's open Claude questions, oldest first; a machine without claude-ask adds none.
+  readAsks(cx) {
+    if (this.readingAsks) return;
+    this.readingAsks = true;
+    cx.spawn(async (cx) => {
+      const hosts = [null, ...machines().filter(m => m.name && m.layout === "ready").map(m => m.name)];
+      const all = [];
+      await Promise.all(hosts.map(async (m) => {
+        try {
+          const r = await exec("claude-ask", ["ls", "--json"], m ? { on: m, timeout: 15000 } : { timeout: 15000 });
+          if (r.code !== 0) return;
+          const d = JSON.parse(r.stdout), skew = Date.now() / 1000 - d.now; // that machine's clock against ours
+          for (const a of d.questions) all.push({ ...a, machine: m, skew });
+        } catch { /* no claude-ask there, or offline */ }
+      }));
+      this.readingAsks = false;
+      all.sort((a, b) => a.created - b.created);
+      setShared("kg-ask.list", all);
+      const fresh = all.filter(a => !this.asksSeen.has(`${a.machine ?? ""}|${a.id}`));
+      for (const a of fresh) this.asksSeen.add(`${a.machine ?? ""}|${a.id}`);
+      if (fresh.length) { run("layout.select", { stack: "panel-body", child: "asks" }); run("layout.show", { id: "panel" }); }
+      cx.notify();
+    });
   }
 
   // The side panel is remembered per space: switching shows that space's choice
@@ -149,7 +185,8 @@ export default class Tabs extends View {
       : 8;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = [...OURS, ...(shared("workspace.panels") ?? ["files", "changes"])];
-    const waiting = terminals().filter(x => x.status === "blocked").length;
+    const asks = shared("kg-ask.list") ?? [];
+    const soonest = asks.length ? Math.min(...asks.map(a => a.deadline + (a.skew ?? 0) - Date.now() / 1000)) : 0;
     this.syncPanel(space, panel, body, enabled);
     const panelButton = (id, label, icon, badge = 0) => {
       const on = panel && !panel.hidden && body?.active === id;
@@ -169,7 +206,7 @@ export default class Tabs extends View {
         .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
         .children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
-      .child(panelButton("inbox", "Inbox", "mods/kg-tabs/inbox.svg", waiting))
+      .child(panelButton("asks", asks.length ? `Questions ${left(soonest)}` : "Questions", "mods/kg-tabs/ask.svg", asks.length))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
       .child(panelButton("prs", "PRs", "mods/kg-tabs/pr.svg"))
