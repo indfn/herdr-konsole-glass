@@ -48,3 +48,23 @@ export default class Hero extends View {
             .child(pill(waiting, waiting === 1 ? "needs you" : "need you", waiting ? t.blocked : "#7f8c8d")))));
   }
 }
+
+// A render error shows here with its message and a Copy button (Herdr's own "could not be rendered" has none).
+import { div as __kgDiv } from "gpui-kit";
+import { theme as __kgTheme } from "herdr";
+{
+  const render = Hero.prototype.render;
+  Hero.prototype.render = function (...args) {
+    try { return render.apply(this, args); } catch (e) { return __kgErr("kg-hero", e); }
+  };
+}
+function __kgErr(mod, e) {
+  const text = `${mod}: ${e && e.stack ? e.stack : String(e)}`;
+  const t = __kgTheme();
+  return __kgDiv().size_full().p(10).flex().flex_col().gap(6).text_size(11.5).text_color(t.foreground)
+    .child(__kgDiv().flex().items_center().gap(8)
+      .child(__kgDiv().flex_1().text_color(t.blocked).child(`${mod} could not be rendered`))
+      .child(__kgDiv().id(`${mod}-copy-error`).h(22).px(9).rounded(6).flex().items_center().bg(t.raised).hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => cx.write_to_clipboard(text)).child("Copy error")))
+    .child(__kgDiv().flex_1().min_h(0).overflow_hidden().text_color(t.muted).font_family("FiraCode Nerd Font").text_size(10.5).child(text));
+}

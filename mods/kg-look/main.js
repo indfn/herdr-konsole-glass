@@ -2,13 +2,15 @@
 // - Panes: the terminal panes' colour and opacity, outline and focused outline (colour, opacity,
 //   thickness), corners and the gap between split panes;
 // - Cards: the same for the sidebar, tab bar, side panel and status bar, plus their shadow;
-// - Window: the outer padding, the gap between cards, the terminal's padding, the accent colour, and
-//   whether the sidebar shows Claude usage (kg-usage).
+// - Window: the outer padding, the gap between cards, the terminal's padding, the accent colour,
+//   whether the sidebar shows Claude usage (kg-usage), and Low GPU: no background picture, blur,
+//   transparency, shadows or animated banner (kg-hero), so Herdr costs next to no GPU. The full look is
+//   kept in shared("kg-look.full") and comes back when Low GPU is turned off.
 // Every change applies through layout.set, which also saves the layout file (through a symlink, if it
 // is one). Opened from the tab bar's sliders button or the palette ("Glass: …").
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, SliderState, Slider, SliderTrack, SliderIndicator, SliderThumb } from "gpui-base";
-import { layout, run, theme, closeOverlay, props } from "herdr";
+import { layout, run, theme, closeOverlay, props, shared, setShared } from "herdr";
 
 const DEFAULTS = {
   pane: { bg: "#2e3440", bgA: 65, line: "#ffffff", lineA: 8, lineW: 1, focus: "#88c0d0", focusA: 40, focusW: 1, radius: 16, gap: 10 },
@@ -35,6 +37,25 @@ const hex = (pct) => Math.round(pct / 100 * 255).toString(16).padStart(2, "0");
 const rgb = (color, fallback) => /^#[0-9a-f]{6}/i.test(color ?? "") ? color.slice(0, 7).toLowerCase() : fallback;
 const pct = (color, fallback) => typeof color === "string" && color.length >= 7 ? Math.round(parseInt(color.slice(7, 9) || "ff", 16) / 255 * 100) : fallback;
 const parseHex = (text) => { const m = /^#?([0-9a-f]{6})$/i.exec(text.trim()); return m ? `#${m[1].toLowerCase()}` : null; };
+
+const LOW_BG = "#1d2128";
+const opaque = (c) => typeof c === "string" && /^#[0-9a-f]{8}$/i.test(c) ? c.slice(0, 7) : c;
+// The Low GPU look of a layout tree, in place: solid colours, no picture, blur, shadows or banner.
+function flatten(tree) {
+  Object.assign(tree, { background: LOW_BG, window_blur: false, terminal_opacity: 1 });
+  tree.colors = Object.fromEntries(Object.entries(tree.colors ?? {}).map(([k, c]) =>
+    [k, ["background", "canvas", "chrome"].includes(k) ? LOW_BG : opaque(c)]));
+  const walk = (n) => {
+    if (typeof n.background === "string") n.background = opaque(n.background);
+    delete n.shadow;
+    if (n.id === "hero") n.hidden = true;
+    const pane = n.content?.pane;
+    if (pane && typeof pane.background === "string") pane.background = opaque(pane.background);
+    (n.children ?? []).forEach(walk);
+  };
+  walk(tree);
+  return tree;
+}
 
 function find(node, test) {
   if (!node) return null;
@@ -85,10 +106,10 @@ export default class Look extends View {
     }
   }
 
-  // Put this.cfg into the live layout.
-  apply() {
+  // Put this.cfg into the live layout (or into base: the full look Low GPU kept).
+  apply(base) {
     this.last = Date.now();
-    const live = layout();
+    const live = base ?? (this.low() ? shared("kg-look.full") : null) ?? layout();
     if (!live) return;
     const tree = JSON.parse(JSON.stringify(live));
     const { pane: P, card: C, win: W } = this.cfg;
@@ -108,7 +129,17 @@ export default class Look extends View {
     walk(tree);
     Object.assign(tree, { padding: W.padding, gap: W.gap, terminal_padding: [W.padV, W.padH] });
     tree.colors = { ...tree.colors, accent: W.accent, working: W.accent, selected: W.accent + "33" };
-    run("layout.set", { layout: tree });
+    // Low GPU: the full look stays kept (with this change in it); the layout gets its flat version.
+    if (this.low()) { setShared("kg-look.full", tree); run("layout.set", { layout: flatten(JSON.parse(JSON.stringify(tree))) }); }
+    else run("layout.set", { layout: tree });
+  }
+
+  low() { return !!shared("kg-look.full"); }
+
+  setLow(on) {
+    if (on === this.low()) return;
+    if (on) { const live = layout(); if (!live) return; setShared("kg-look.full", JSON.parse(JSON.stringify(live))); this.apply(); }
+    else { const full = shared("kg-look.full"); setShared("kg-look.full", null); this.apply(full); }
   }
 
   setColor(g, k, c) {
@@ -167,10 +198,34 @@ export default class Look extends View {
         .when(g === "win", el => el.child(section("Sidebar")).child(h_flex().gap(6).items_center()
           .child(div().flex_1().text_size(12.5).child("Claude usage (cswap)"))
           .child(chip("usage-on", "Shown", this.cfg.win.usage, () => { this.cfg.win.usage = true; this.apply(); }))
-          .child(chip("usage-off", "Hidden", !this.cfg.win.usage, () => { this.cfg.win.usage = false; this.apply(); })))))
+          .child(chip("usage-off", "Hidden", !this.cfg.win.usage, () => { this.cfg.win.usage = false; this.apply(); })))
+          .child(section("GPU")).child(h_flex().gap(6).items_center()
+          .child(div().flex_1().text_size(12.5).child("Low GPU: no picture, blur, transparency, shadows or banner"))
+          .child(chip("low-on", "On", this.low(), () => this.setLow(true)))
+          .child(chip("low-off", "Off", !this.low(), () => this.setLow(false))))))
       .child(h_flex().gap(8).items_center()
         .child(div().flex_1().text_size(11).text_color(t.dim).child("Changes apply and save as you go."))
         .child(chip("reset", `Reset ${TABS[g].toLowerCase()}`, false, () => this.reset(g)))
         .child(chip("done", "Done", false, () => closeOverlay(props().overlay))));
   }
+}
+
+// A render error shows here with its message and a Copy button (Herdr's own "could not be rendered" has none).
+import { div as __kgDiv } from "gpui-kit";
+import { theme as __kgTheme } from "herdr";
+{
+  const render = Look.prototype.render;
+  Look.prototype.render = function (...args) {
+    try { return render.apply(this, args); } catch (e) { return __kgErr("kg-look", e); }
+  };
+}
+function __kgErr(mod, e) {
+  const text = `${mod}: ${e && e.stack ? e.stack : String(e)}`;
+  const t = __kgTheme();
+  return __kgDiv().size_full().p(10).flex().flex_col().gap(6).text_size(11.5).text_color(t.foreground)
+    .child(__kgDiv().flex().items_center().gap(8)
+      .child(__kgDiv().flex_1().text_color(t.blocked).child(`${mod} could not be rendered`))
+      .child(__kgDiv().id(`${mod}-copy-error`).h(22).px(9).rounded(6).flex().items_center().bg(t.raised).hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => cx.write_to_clipboard(text)).child("Copy error")))
+    .child(__kgDiv().flex_1().min_h(0).overflow_hidden().text_color(t.muted).font_family("FiraCode Nerd Font").text_size(10.5).child(text));
 }
