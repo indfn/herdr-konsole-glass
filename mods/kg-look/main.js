@@ -12,6 +12,9 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, SliderState, Slider, SliderTrack, SliderIndicator, SliderThumb } from "gpui-base";
 import { layout, run, theme, closeOverlay, props, shared, setShared } from "herdr";
 
+// The full look Low GPU keeps: { layout: the layout's name, tree }.
+const KEPT = "kg-look.full";
+
 const DEFAULTS = {
   pane: { bg: "#2e3440", bgA: 65, line: "#ffffff", lineA: 8, lineW: 1, focus: "#88c0d0", focusA: 40, focusW: 1, radius: 16, gap: 10 },
   card: { bg: "#2e3440", bgA: 65, line: "#88c0d0", lineA: 15, lineW: 1, radius: 16, shadow: "lg" },
@@ -39,7 +42,13 @@ const pct = (color, fallback) => typeof color === "string" && color.length >= 7 
 const parseHex = (text) => { const m = /^#?([0-9a-f]{6})$/i.exec(text.trim()); return m ? `#${m[1].toLowerCase()}` : null; };
 
 const LOW_BG = "#1d2128";
-const opaque = (c) => typeof c === "string" && /^#[0-9a-f]{8}$/i.test(c) ? c.slice(0, 7) : c;
+// An 8-digit colour as the solid colour it shows over LOW_BG (a translucent white hover stays a faint grey).
+const opaque = (c) => {
+  if (typeof c !== "string" || !/^#[0-9a-f]{8}$/i.test(c)) return c;
+  const a = parseInt(c.slice(7, 9), 16) / 255;
+  const ch = (s, i) => parseInt(s.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map(i => Math.round(ch(LOW_BG, i) + (ch(c, i) - ch(LOW_BG, i)) * a).toString(16).padStart(2, "0")).join("");
+};
 // The Low GPU look of a layout tree, in place: solid colours, no picture, blur, shadows or banner.
 function flatten(tree) {
   Object.assign(tree, { background: LOW_BG, window_blur: false, terminal_opacity: 1 });
@@ -85,7 +94,7 @@ function read(root) {
 
 export default class Look extends View {
   init() {
-    this.cfg = read(layout());
+    this.cfg = read(this.kept()?.tree ?? layout());
     this.tab = "pane";
     this.last = 0;
     this.sliders = {};
@@ -107,9 +116,10 @@ export default class Look extends View {
   }
 
   // Put this.cfg into the live layout (or into base: the full look Low GPU kept).
-  apply(base) {
+  apply(base, lowOn) {
     this.last = Date.now();
-    const live = base ?? (this.low() ? shared("kg-look.full") : null) ?? layout();
+    const low = lowOn ?? this.low();
+    const live = base ?? (low ? this.kept()?.tree : null) ?? layout();
     if (!live) return;
     const tree = JSON.parse(JSON.stringify(live));
     const { pane: P, card: C, win: W } = this.cfg;
@@ -130,16 +140,18 @@ export default class Look extends View {
     Object.assign(tree, { padding: W.padding, gap: W.gap, terminal_padding: [W.padV, W.padH] });
     tree.colors = { ...tree.colors, accent: W.accent, working: W.accent, selected: W.accent + "33" };
     // Low GPU: the full look stays kept (with this change in it); the layout gets its flat version.
-    if (this.low()) { setShared("kg-look.full", tree); run("layout.set", { layout: flatten(JSON.parse(JSON.stringify(tree))) }); }
+    if (low) { setShared(KEPT, { layout: shared("layout"), tree }); run("layout.set", { layout: flatten(JSON.parse(JSON.stringify(tree))) }); }
     else run("layout.set", { layout: tree });
   }
 
-  low() { return !!shared("kg-look.full"); }
+  // The kept full look, only while it belongs to the layout shown (another layout, or none kept: null).
+  kept() { const k = shared(KEPT); return k && k.tree && k.layout === shared("layout") ? k : null; }
+  low() { return !!this.kept(); }
 
   setLow(on) {
     if (on === this.low()) return;
-    if (on) { const live = layout(); if (!live) return; setShared("kg-look.full", JSON.parse(JSON.stringify(live))); this.apply(); }
-    else { const full = shared("kg-look.full"); setShared("kg-look.full", null); this.apply(full); }
+    if (on) { const live = layout(); if (!live) return; this.apply(JSON.parse(JSON.stringify(live)), true); }
+    else { const full = this.kept()?.tree; setShared(KEPT, null); if (full) this.apply(full, false); }
   }
 
   setColor(g, k, c) {
