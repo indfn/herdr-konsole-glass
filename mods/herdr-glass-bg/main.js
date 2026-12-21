@@ -71,10 +71,12 @@ const LEVELS = [
 // the layout node `node`, the pane header of the tab block `header`, or the root's
 // `toast` key. The tab bar, the status bar and the sidebar chrome stay glass: Herdr's
 // versions draw divider lines and have no Appearance entry to get back to this dialog.
+// The agents list and pane header are Konsole Glass's own (kg-*): they follow the Animations
+// switch, and Herdr Glass's spin their working rings all the time.
 const PARTS = [
   { node: "spaces", glass: "herdr-glass-spaces", herdr: "spaces" },
-  { node: "agents", glass: "herdr-glass-agents", herdr: "agents" },
-  { header: "main", glass: "herdr-glass-pane", herdr: "pane" },
+  { node: "agents", glass: "kg-agents", herdr: "agents" },
+  { header: "main", glass: "kg-pane", herdr: "pane" },
   { root: "toast", glass: "herdr-glass-toast", herdr: "toast" },
 ];
 // A tab block's pane header, where its mod is named.
