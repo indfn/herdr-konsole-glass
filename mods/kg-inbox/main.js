@@ -93,7 +93,7 @@ export default class Inbox extends View {
     return v_flex().id("root").size_full().p(12).gap(8).text_color(t.foreground)
       .child(h_flex().items_center().gap(8).child(div().text_size(14).child("Inbox")).child(div().flex_1())
         .child(div().text_size(11).text_color(t.dim).child(`${blocked.length} waiting · ${working.length} working`)))
-      .child(v_flex().id("scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar()
+      .child(v_flex().id("scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar().mode("scrolling")
         .when(!blocked.length, el => el.child(empty))
         .when(blocked.length > 0, el => el.child(head("Needs you", blocked.length, t.blocked)).children(blocked.map(card)))
         .when(done.length > 0, el => el.child(head("Finished", done.length, t.done))

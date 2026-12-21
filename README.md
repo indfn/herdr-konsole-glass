@@ -20,6 +20,15 @@ coding agents and following your GitHub work.
   the banner moves the fields on Herdr's native animations, at the shader's own periods. Also
   in the Appearance dialog: Fluted Glass (a frame of that 21st.dev shader, `shader/fluted_glass.py`)
   and Moss Haze (a 21st.dev shader export).
+- **Animations switch.** Every redraw in Herdr redraws the whole window, and the drifting banner
+  redraws it 30 times a second (which also keeps working rings smooth). The layout's
+  **Animations** switch (Settings › Look; the Glass dialog's Window tab links to it) is on by
+  default; off, the banner holds one frame of the drift and the rings step 10 times a second,
+  for about a third of the GPU use. Measured on an Intel UHD 620 with busy terminals (Herdr plus
+  the desktop compositor): about 12% on, 4.5% off. The glass itself costs next to nothing (a flat
+  look measured the same). Window blur is off: every background covers the window, so the blur
+  never showed, and it cost the desktop compositor about 11%. The sidebars' scrollbars show only while they scroll. Window blur is off too:
+  every background covers the whole window, so the blur behind it never showed.
 - **Inbox** (click the sidebar banner). Every agent waiting on you, on every machine Herdr knows,
   sub-agents included: what its screen asks, how long it has waited, and buttons to answer
   (1/2/3, Enter, Esc) or type a reply. Finished and working agents below.

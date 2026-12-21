@@ -26,7 +26,7 @@ for f in layouts/* themes/* backgrounds/* mods/kg-*; do
   [ -e "$HOME_DIR/$f" ] && { echo "$HOME_DIR/$f exists; remove it to reinstall." >&2; exit 1; }
   mkdir -p "$HOME_DIR/$(dirname "$f")"; put "$f"
 done
-rm -f "$HOME_DIR/mods/herdr-glass-bg/main.js"; put mods/herdr-glass-bg/main.js  # replaces Herdr Glass's version
+for m in herdr-glass-bg herdr-glass-spaces; do rm -f "$HOME_DIR/mods/$m/main.js"; put mods/$m/main.js; done  # replace Herdr Glass's versions
 if [ "$SETTINGS" = 1 ]; then
   s="$HOME_DIR/settings.json"
   if [ ! -e "$s" ]; then cp settings/settings.json "$s"

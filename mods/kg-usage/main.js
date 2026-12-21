@@ -163,7 +163,7 @@ export default class Usage extends View {
       .when(!!this.note, el => el.child(div().px(16).pb(4).text_size(11).text_color(t.blocked).child(this.note)))
       .when(!!this.error && !this.accounts, el => el.child(div().px(16).text_size(12).text_color(t.dim).child(this.error)))
       .when(!this.accounts && !this.error, el => el.child(div().px(16).text_size(12).text_color(t.dim).child("Reading cswap…")))
-      .when(!!this.accounts, el => el.child(v_flex().id("list").flex_1().min_h(0).px(8).pb(6).gap(1).overflow_y_scrollbar()
+      .when(!!this.accounts, el => el.child(v_flex().id("list").flex_1().min_h(0).px(8).pb(6).gap(1).overflow_y_scrollbar().mode("scrolling")
         .children(this.accounts.map(row))));
   }
 }
