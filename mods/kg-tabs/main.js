@@ -8,17 +8,7 @@
 // the panel buttons. Blocks after it in its row (a mod's own panel button) get the edge.
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, exec, machines, checking, layoutOptions } from "herdr";
-
-// A working agent's ring. Animations on (the layout's switch, Settings › Look): the ring spins
-// smoothly, which redraws the whole window 10 times a second while any agent works. Off: Fira Code's
-// own spinner glyphs (U+EE06–EE0B) step 4 times a second on Herdr's shared clock, so every ring
-// steps in the same redraw.
-const TICKS = ["\uEE06", "\uEE07", "\uEE08", "\uEE09", "\uEE0A", "\uEE0B"];
-const ring = (color) => layoutOptions().animations === true
-  ? svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(color).spin(900)
-  : div().size(12).flex_none().flex().items_center().justify_center()
-    .font_family("FiraCode Nerd Font").text_size(12).text_color(color).frames(TICKS, 250);
+import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, exec, machines, checking } from "herdr";
 
 
 // Konsole Glass panels, always offered; Files and Changes follow the welcome's choice.
@@ -184,7 +174,7 @@ export default class Tabs extends View {
         .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
         .when(Boolean(program?.icon), el => el.child(program.tint ? svg(program.icon).size(14).text_color(t.muted) : image(program.icon).size(14)))
         .child(div().max_w(170).truncate().child(c.zoomed ? `${name} Z` : name))
-        .when(c.status === "working", el => el.child(ring(t.working)))
+        .when(c.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
         .when(c.status === "blocked" || c.status === "done", el => el.child(div().size(6).rounded(3).bg(t[c.status])))
         .when(c.active, el => el.child(div().id(`close-${c.id}`).text_color(t.dim).on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 300, props: { menu: "close", kind: "tab", id: c.id, title: name } }); }).child(svg("mods/pane/close.svg").size(12))));
     };

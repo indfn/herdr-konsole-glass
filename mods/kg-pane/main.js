@@ -10,17 +10,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, layout, openOverlay, terminals, focused, layoutOptions } from "herdr";
-
-// A working agent's ring. Animations on (the layout's switch, Settings › Look): the ring spins
-// smoothly, which redraws the whole window 10 times a second while any agent works. Off: Fira Code's
-// own spinner glyphs (U+EE06–EE0B) step 4 times a second on Herdr's shared clock, so every ring
-// steps in the same redraw.
-const TICKS = ["\uEE06", "\uEE07", "\uEE08", "\uEE09", "\uEE0A", "\uEE0B"];
-const ring = (color) => layoutOptions().animations === true
-  ? svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(color).spin(900)
-  : div().size(12).flex_none().flex().items_center().justify_center()
-    .font_family("FiraCode Nerd Font").text_size(12).text_color(color).frames(TICKS, 250);
+import { panes, props, run, theme, home, layout, openOverlay, terminals, focused } from "herdr";
 // A colour with this alpha; a theme colour that already has one (#rrggbbaa) keeps only #rrggbb.
 const alpha = (color, aa) => color.slice(0, 7) + aa;
 
@@ -118,7 +108,7 @@ export default class Pane extends View {
       .when(Boolean(pic), (el) => el.child(pic))
       .child(div().flex_none().truncate().max_w(260).font_medium().text_color(t.foreground).child(name))
       .child(div().flex_1().truncate().text_color(t.dim).child(folder(p.cwd)))
-      .when(st === "working", el => el.child(ring(t.working)))
+      .when(st === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
       .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(alpha(t.blocked, "26")).text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))
       .when(st === "done", el => el.child(div().size(7).flex_none().rounded(4).bg(t.done)))
       .when(this.hovered, el => el

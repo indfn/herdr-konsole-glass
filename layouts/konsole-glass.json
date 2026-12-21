@@ -305,7 +305,7 @@
     "animations": {
       "kind": "switch",
       "label": "Animations",
-      "description": "Smooth motion: the banner's colours drift and working agents' rings spin. Off, the banner holds still and the rings step 4 times a second, so Herdr redraws far less often.",
+      "description": "The banner's colours drift, which redraws the whole window 30 times a second. Off, the banner holds one frame of the drift. Working agents' rings spin either way.",
       "default": false
     }
   }
