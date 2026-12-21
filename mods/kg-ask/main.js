@@ -20,7 +20,14 @@ export default class Ask extends View {
     this.sent = {};    // card key -> "sending" | "sent": hidden until the queue drops it
     this.note = null;
     this.sync();
-    cx.timer.every(1000, (cx) => { this.sync(); cx.notify(); }); // countdowns, and the list kg-tabs shares
+    // Countdowns, and the list kg-tabs shares. With no cards nothing ticks: every redraw is a
+    // whole-window redraw, so an empty panel doesn't ask for one a second.
+    cx.timer.every(1000, (cx) => {
+      this.sync();
+      const any = this.list().length > 0;
+      if (any || this.ticked) cx.notify();
+      this.ticked = any;
+    });
   }
 
   list() { return (shared("kg-ask.list") ?? []).filter(a => this.sent[keyOf(a)] !== "sent"); }

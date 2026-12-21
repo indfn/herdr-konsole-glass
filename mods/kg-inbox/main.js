@@ -3,7 +3,11 @@
 // answer a dialog (1/2/3, Enter, Esc) or type a reply. Finished agents and working ones follow.
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { terminals, hc, theme, run, window } from "herdr";
+import { terminals, hc, theme, run, window, layoutOptions } from "herdr";
+
+// The layout's Animations switch (Settings › Look, off by default). Off, a working agent's ring holds
+// still: a spinning icon redraws the whole window 10 times a second for as long as any agent works.
+const spun = (el) => layoutOptions().animations === true ? el.spin(900) : el;
 
 const ago = (ms) => {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
@@ -99,7 +103,7 @@ export default class Inbox extends View {
         .when(done.length > 0, el => el.child(head("Finished", done.length, t.done))
           .children(done.map(x => row(x, svg("mods/workspace-chrome/check.svg").size(12).text_color(t.done)))))
         .when(working.length > 0, el => el.child(head("Working", working.length, t.working))
-          .children(working.map(x => row(x, svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900))))))
+          .children(working.map(x => row(x, spun(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working)))))))
       .when(blocked.length > 0, el => el.child(Input.new(this.reply).h(34).px(10).rounded(9).border_1().border_color(t.border)
         .bg("#1b1f27b3").text_size(12.5).text_color(t.foreground)));
   }

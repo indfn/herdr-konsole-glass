@@ -300,5 +300,13 @@
   ],
   "preview": "layouts/konsole-glass.svg",
   "toast": "herdr-glass-toast",
-  "window_blur": true
+  "window_blur": false,
+  "options": {
+    "animations": {
+      "kind": "switch",
+      "label": "Animations",
+      "description": "The banner's drifting colours and the spinning rings of working agents. Off, they hold still and Herdr draws only when something changes, which saves most of its GPU use.",
+      "default": false
+    }
+  }
 }

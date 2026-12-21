@@ -8,7 +8,11 @@
 // the panel buttons. Blocks after it in its row (a mod's own panel button) get the edge.
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, exec, machines, checking } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, exec, machines, checking, layoutOptions } from "herdr";
+
+// The layout's Animations switch (Settings › Look, off by default). Off, a working agent's ring holds
+// still: a spinning icon redraws the whole window 10 times a second for as long as any agent works.
+const spun = (el) => layoutOptions().animations === true ? el.spin(900) : el;
 
 
 // Konsole Glass panels, always offered; Files and Changes follow the welcome's choice.
@@ -174,7 +178,7 @@ export default class Tabs extends View {
         .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
         .when(Boolean(program?.icon), el => el.child(program.tint ? svg(program.icon).size(14).text_color(t.muted) : image(program.icon).size(14)))
         .child(div().max_w(170).truncate().child(c.zoomed ? `${name} Z` : name))
-        .when(c.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
+        .when(c.status === "working", el => el.child(spun(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working))))
         .when(c.status === "blocked" || c.status === "done", el => el.child(div().size(6).rounded(3).bg(t[c.status])))
         .when(c.active, el => el.child(div().id(`close-${c.id}`).text_color(t.dim).on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "kg-menu", kind: "popup", at: "pointer", width: 300, props: { menu: "close", kind: "tab", id: c.id, title: name } }); }).child(svg("mods/pane/close.svg").size(12))));
     };

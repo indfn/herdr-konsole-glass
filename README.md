@@ -20,6 +20,12 @@ coding agents and following your GitHub work.
   the banner moves the fields on Herdr's native animations, at the shader's own periods. Also
   in the Appearance dialog: Fluted Glass (a frame of that 21st.dev shader, `shader/fluted_glass.py`)
   and Moss Haze (a 21st.dev shader export).
+- **Still by default.** Every redraw in Herdr redraws the whole window, and anything that moves
+  redraws it many times a second: the drifting banner 30 times, each spinning ring 10. So the
+  layout's **Animations** switch (Settings › Look; the Glass dialog's Window tab links to it) is
+  off by default: the banner holds one frame of the drift and working agents' rings hold still,
+  and Herdr draws only when something changes. The full glass look stays. Window blur is off too:
+  every background covers the whole window, so the blur behind it never showed.
 - **Inbox** (click the sidebar banner). Every agent waiting on you, on every machine Herdr knows,
   sub-agents included: what its screen asks, how long it has waited, and buttons to answer
   (1/2/3, Enter, Esc) or type a reply. Finished and working agents below.
