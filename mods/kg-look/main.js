@@ -172,7 +172,7 @@ export default class Look extends View {
           .child(section("Animations")).child(h_flex().gap(6).items_center()
           .child(div().flex_1().text_size(12.5).child(layoutOptions().animations === true
             ? "On: the banner drifts and rings spin smoothly (more GPU)"
-            : "Off: the banner holds still, rings step (about half the GPU)"))
+            : "Off: the banner holds still, rings step (about a third of the GPU)"))
           .child(chip("animations", "Settings › Look", false, () => run("app.settings", { section: "look" }))))))
       .child(h_flex().gap(8).items_center()
         .child(div().flex_1().text_size(11).text_color(t.dim).child("Changes apply and save as you go."))
