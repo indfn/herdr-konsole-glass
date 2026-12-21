@@ -11,9 +11,15 @@ import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, layoutOptions } from "herdr";
 
-// The layout's Animations switch (Settings › Look, off by default). Off, a working agent's ring holds
-// still: a spinning icon redraws the whole window 10 times a second for as long as any agent works.
-const spun = (el) => layoutOptions().animations === true ? el.spin(900) : el;
+// A working agent's ring. Animations on (the layout's switch, Settings › Look): the ring spins
+// smoothly, which redraws the whole window 10 times a second while any agent works. Off: Fira Code's
+// own spinner glyphs (U+EE06–EE0B) step 4 times a second on Herdr's shared clock, so every ring
+// steps in the same redraw.
+const TICKS = ["\uEE06", "\uEE07", "\uEE08", "\uEE09", "\uEE0A", "\uEE0B"];
+const ring = (color) => layoutOptions().animations === true
+  ? svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(color).spin(900)
+  : div().size(12).flex_none().flex().items_center().justify_center()
+    .font_family("FiraCode Nerd Font").text_size(12).text_color(color).frames(TICKS, 250);
 // A colour with this alpha; a theme colour that already has one (#rrggbbaa) keeps only #rrggbb.
 const alpha = (color, aa) => color.slice(0, 7) + aa;
 
@@ -232,7 +238,7 @@ export default class Agents extends View {
   // compact: a ! for blocked where a header already says "Needs you".
   status(t, a, compact = false) {
     const color = t[a.status] ?? t.dim;
-    if (a.status === "working") return spun(svg("mods/workspace-chrome/spinner.svg").size(12).mx(1).flex_none().text_color(t.working));
+    if (a.status === "working") return ring(t.working).mx(1);
     if (a.status === "blocked" && compact) return div().size(14).flex_none().rounded(4).bg(alpha(t.blocked, "26")).text_size(10.5).font_bold().text_color(t.blocked).flex().items_center().justify_center().child("!");
     if (a.status === "blocked") return div().flex_none().px(6).h(18).rounded(5).bg(alpha(t.blocked, "26")).text_size(10.5).font_semibold().text_color(t.blocked).flex().items_center().child("Needs you");
     // Idle: a ring; done: a dot.
@@ -476,7 +482,7 @@ export default class Agents extends View {
       .when(list.length === 0 && !collapsed, (el) =>
         el.child(div().px(12).text_size(12).text_color(t.dim).child("No agent status yet. Agents show up here when they report their status. Older versions and agents inside tmux may not.")),
       )
-      .child(v_flex().id("ag-list").flex_1().min_h(0).px(collapsed ? 0 : 8).overflow_y_scrollbar().mode("always").children(rows));
+      .child(v_flex().id("ag-list").flex_1().min_h(0).px(collapsed ? 0 : 8).overflow_y_scrollbar().mode("scrolling").children(rows));
   }
 }
 

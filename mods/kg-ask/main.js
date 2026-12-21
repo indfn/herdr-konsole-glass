@@ -124,7 +124,7 @@ export default class Ask extends View {
       .child(h_flex().items_center().gap(8).child(div().text_size(14).child("Questions")).child(div().flex_1())
         .child(div().text_size(11).text_color(t.dim).child(asks.length ? `${asks.length} waiting` : "")))
       .when(!!this.note, el => el.child(div().text_size(11.5).text_color(t.blocked).child(this.note)))
-      .child(v_flex().id("scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar()
+      .child(v_flex().id("scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar().mode("scrolling")
         .when(!asks.length, el => el.child(div().pt(18).text_size(12.5).text_color(t.muted)
           .child("No questions. When a Claude session asks one, it shows here; unanswered, the session takes its recommended option.")))
         .children(asks.map(card)));

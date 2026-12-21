@@ -154,7 +154,7 @@ export default class Prs extends View {
       .child(h_flex().gap(5).child(tab("repo", "This repo")).child(tab("mine", "Mine")).child(tab("org", "Org"))
         .child(div().flex_1()).child(div().text_size(11).text_color(t.dim).truncate().child(title ?? "")))
       .when(Boolean(this.error), el => el.child(div().p(8).rounded(8).bg("#ed151522").text_size(11.5).text_color("#ffb4a8").child(this.error)))
-      .child(v_flex().id("list").flex_1().min_h(0).gap(6).overflow_y_scrollbar()
+      .child(v_flex().id("list").flex_1().min_h(0).gap(6).overflow_y_scrollbar().mode("scrolling")
         .when(!this.items.length && !this.loading && !this.error, el => el.child(div().pt(16).text_size(12.5).text_color(t.muted).child("No open pull requests here.")))
         .children(this.shownScope === "repo" ? this.items.map(row) : this.groups().flatMap(g => {
           const folded = this.folded[g.repo];

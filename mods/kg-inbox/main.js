@@ -5,9 +5,15 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { terminals, hc, theme, run, window, layoutOptions } from "herdr";
 
-// The layout's Animations switch (Settings › Look, off by default). Off, a working agent's ring holds
-// still: a spinning icon redraws the whole window 10 times a second for as long as any agent works.
-const spun = (el) => layoutOptions().animations === true ? el.spin(900) : el;
+// A working agent's ring. Animations on (the layout's switch, Settings › Look): the ring spins
+// smoothly, which redraws the whole window 10 times a second while any agent works. Off: Fira Code's
+// own spinner glyphs (U+EE06–EE0B) step 4 times a second on Herdr's shared clock, so every ring
+// steps in the same redraw.
+const TICKS = ["\uEE06", "\uEE07", "\uEE08", "\uEE09", "\uEE0A", "\uEE0B"];
+const ring = (color) => layoutOptions().animations === true
+  ? svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(color).spin(900)
+  : div().size(12).flex_none().flex().items_center().justify_center()
+    .font_family("FiraCode Nerd Font").text_size(12).text_color(color).frames(TICKS, 250);
 
 const ago = (ms) => {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
@@ -97,13 +103,13 @@ export default class Inbox extends View {
     return v_flex().id("root").size_full().p(12).gap(8).text_color(t.foreground)
       .child(h_flex().items_center().gap(8).child(div().text_size(14).child("Inbox")).child(div().flex_1())
         .child(div().text_size(11).text_color(t.dim).child(`${blocked.length} waiting · ${working.length} working`)))
-      .child(v_flex().id("scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar()
+      .child(v_flex().id("scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar().mode("scrolling")
         .when(!blocked.length, el => el.child(empty))
         .when(blocked.length > 0, el => el.child(head("Needs you", blocked.length, t.blocked)).children(blocked.map(card)))
         .when(done.length > 0, el => el.child(head("Finished", done.length, t.done))
           .children(done.map(x => row(x, svg("mods/workspace-chrome/check.svg").size(12).text_color(t.done)))))
         .when(working.length > 0, el => el.child(head("Working", working.length, t.working))
-          .children(working.map(x => row(x, spun(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working)))))))
+          .children(working.map(x => row(x, ring(t.working))))))
       .when(blocked.length > 0, el => el.child(Input.new(this.reply).h(34).px(10).rounded(9).border_1().border_color(t.border)
         .bg("#1b1f27b3").text_size(12.5).text_color(t.foreground)));
   }

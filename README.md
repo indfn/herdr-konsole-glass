@@ -23,8 +23,9 @@ coding agents and following your GitHub work.
 - **Still by default.** Every redraw in Herdr redraws the whole window, and anything that moves
   redraws it many times a second: the drifting banner 30 times, each spinning ring 10. So the
   layout's **Animations** switch (Settings › Look; the Glass dialog's Window tab links to it) is
-  off by default: the banner holds one frame of the drift and working agents' rings hold still,
-  and Herdr draws only when something changes. The full glass look stays. Window blur is off too:
+  off by default: the banner holds one frame of the drift, and working agents' rings step 4 times
+  a second (Fira Code's spinner glyphs, all on one clock, so one redraw for every ring). The full
+  glass look stays. The sidebars' scrollbars show only while they scroll. Window blur is off too:
   every background covers the whole window, so the blur behind it never showed.
 - **Inbox** (click the sidebar banner). Every agent waiting on you, on every machine Herdr knows,
   sub-agents included: what its screen asks, how long it has waited, and buttons to answer

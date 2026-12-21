@@ -305,7 +305,7 @@
     "animations": {
       "kind": "switch",
       "label": "Animations",
-      "description": "The banner's drifting colours and the spinning rings of working agents. Off, they hold still and Herdr draws only when something changes, which saves most of its GPU use.",
+      "description": "Smooth motion: the banner's colours drift and working agents' rings spin. Off, the banner holds still and the rings step 4 times a second, so Herdr redraws far less often.",
       "default": false
     }
   }

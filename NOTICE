@@ -27,3 +27,6 @@ mods/kg-status is Herdr Glass's herdr-glass-status mod (MIT), itself a clone of 
 mods/herdr-glass-bg/main.js replaces Herdr Glass's herdr-glass-bg main.js (MIT) at the commit install.ps1
 uses. Changes, for Windows (no sh, ls or xdg-open there): Explorer opens the backgrounds folder,
 PowerShell copies the presets and cmd lists the folder; a folder it can't list no longer puts Default back.
+
+mods/herdr-glass-spaces/main.js replaces Herdr Glass's herdr-glass-spaces main.js (MIT) at the same commit.
+Change: the list's scrollbar shows only while it scrolls.
