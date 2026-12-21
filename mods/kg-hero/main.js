@@ -18,7 +18,7 @@ const F = { base: "#0c232c", reach: 0.95, scale: 1.2, radius: 0.569,
 const FLIP = [false, true, false, true]; // start half the fields at the other end so they don't move in step
 // With Animations off (the layout's switch in Settings › Look), the fields hold one frame of the
 // drift: where the loops put them 190.25 s in, the most spread-out moment (0 = x0/y0, 1 = x1/y1).
-// A moving field redraws the whole window 30 times a second, so still is the default.
+// A moving field redraws the whole window 30 times a second, which costs GPU.
 const STILL = [[0.005, 0.001], [0.981, 0.179], [0.05, 0.831], [0.897, 0.999]];
 
 export default class Hero extends View {

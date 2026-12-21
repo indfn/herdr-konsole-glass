@@ -305,8 +305,8 @@
     "animations": {
       "kind": "switch",
       "label": "Animations",
-      "description": "The banner's colours drift, which redraws the whole window 30 times a second. Off, the banner holds one frame of the drift. Working agents' rings spin either way.",
-      "default": false
+      "description": "The banner's colours drift, and Herdr redraws the window 30 times a second, so working rings spin smoothly too. Off, the banner holds one frame of the drift and the rings step 10 times a second, for about half the GPU use.",
+      "default": true
     }
   }
 }
